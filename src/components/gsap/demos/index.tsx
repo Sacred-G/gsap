@@ -8,6 +8,7 @@ import {
   TextTypewriterDemo,
   TextGradientSlideDemo,
   TextMaskRevealDemo,
+  TextPluginTypewriterDemo,
 } from "./text"
 import { HoverMagneticDemo, HoverTilt3dDemo, HoverScaleGlowDemo } from "./hover"
 import {
@@ -47,6 +48,8 @@ import {
   TextSplitChars3dDemo,
   CustomEaseBounceDemo,
   DraggableSnapCarouselDemo,
+  CustomWiggleShakeDemo,
+  ScrollSmootherParallaxDemo,
 } from "./advanced"
 
 export type DemoComponent = ComponentType<DemoProps>
@@ -99,4 +102,7 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "text-split-chars-3d": TextSplitChars3dDemo,
   "customease-bounce": CustomEaseBounceDemo,
   "draggable-snap-carousel": DraggableSnapCarouselDemo,
+  "textplugin-typewriter": TextPluginTypewriterDemo,
+  "customwiggle-shake": CustomWiggleShakeDemo,
+  "scrollsmoother-parallax": ScrollSmootherParallaxDemo,
 }

@@ -254,3 +254,45 @@ Unresolved issues / next-phase recommendations:
 - Could add an export/import favorites JSON feature for cross-device sharing.
 - Could add keyboard navigation (arrow keys) to the modal to move between effects.
 - Next cron round should re-QA the 2 new demos + the Shuffle button + the footer, then consider adding ScrollSmoother + keyboard modal navigation.
+
+---
+Task ID: 7
+Agent: webDevReview cron (round 6)
+Task: Assess status, QA, then add features + styling polish.
+
+Current project status (assessment):
+- Project was stable from round 6: 47 effects across 8 categories, deep-link permalinks, Shuffle button, pinned showcase, draggable demos, NEW badges, dot indicators, accent-glow card hover, rich footer, all bug-free.
+- QA at start of this round: 47 effects verified, all 8 category filters correct (Text=7, Hover=4, Scroll=6, Timeline=4, SVG=4, 3D=4, Motion Path=3, Advanced=15), replayed all 47 + full scroll + deep-link + shuffle = zero console errors. Project was bug-free, so work focus shifted to advancing worklog recommendations: keyboard modal navigation, export/import favorites, 3 new effects (TextPlugin, CustomWiggle, ScrollSmoother).
+
+Work Log:
+- Added 3 new effects to the registry (`src/lib/effects.ts`), all marked `isNew: true`:
+  1. TextPlugin Typewriter (Text) — official TextPlugin types text char-by-char with a blinking caret, then deletes and repeats; cleaner than manual proxy tweens
+  2. CustomWiggle Shake (Advanced) — CustomWiggle.create with random 8-wiggle pattern drives a rotation shake; layered with a small x wobble for a notification/error-state effect
+  3. ScrollSmoother Parallax (Scroll) — ScrollSmoother demo (card-adapted: animates two layers at different speeds to simulate the data-speed parallax that ScrollSmoother provides on a full page)
+- Registered TextPlugin in text.tsx, CustomWiggle + ScrollSmoother in advanced.tsx. Built all 3 demo components and registered them in the demos index.
+- Added keyboard navigation to the detail modal (`src/components/gsap/effect-detail-modal.tsx`): ArrowLeft/ArrowRight move prev/next through the effect registry, with prev/next chevron buttons on the sides of the preview. The page's `navigateEffect` handler wraps around (last→first, first→last) and keeps the #effect= permalink hash in sync. Fixed a lint error (set-state-in-effect) by removing the auto-replay-on-open effect.
+- Added Export/Import favorites JSON feature in `src/app/page.tsx`: an "Export" button (shown when favorites exist) downloads a `gsap-favorites.json` file with the favorite IDs + metadata; an "Import" button opens a file picker, parses the JSON, and merges the favorites into localStorage (triggering the useFavorites sync event). Enables cross-device favorites sharing.
+- Updated hero stats (47→50 effects), pinned showcase intro (47→50), and STEPS copy ("50 effects … CustomEase & ScrollSmoother … navigate with arrow keys").
+- `bun run lint` passes clean (0 errors, 0 warnings).
+
+Verification results:
+- agent-browser: 50 replay buttons (50 effects), 20 "NEW" badges, Export + Import buttons present, all 3 new demos present (TextPlugin Typewriter, CustomWiggle Shake, ScrollSmoother Parallax), prev/next nav buttons present in modal.
+- Keyboard nav test: opened "Stagger Reveal" modal → ArrowRight → "Elastic Wave" → ArrowLeft → back to "Stagger Reveal". Hash synced. Zero errors.
+- Replayed all 50 effects + full page scroll (15× 500px) → ZERO console errors.
+- Category counts verified: Text=8 (was 7, +1 TextPlugin), Scroll=7 (was 6, +1 ScrollSmoother), Advanced=16 (was 15, +1 CustomWiggle) — total 50.
+- VLM (glm-4.6v): TextPlugin "text 'Type. Delete. R' visible with blinking green caret, monospace, no issues"; CustomWiggle "warning box with ⚠️ and 'Shake!' visible, clean gradient, showcases shake"; ScrollSmoother "card visible with green ƒ badge, 'Buttery smooth' text, blurred background, clean layout".
+
+Stage Summary:
+- Library expanded from 47 → 50 effects. 3 new effects showcase TextPlugin (official typewriter), CustomWiggle (organic shake patterns), and ScrollSmoother (premium smooth-scroll parallax).
+- Detail modal now supports keyboard navigation (←/→) plus visible prev/next chevron buttons, with the permalink hash staying in sync.
+- Favorites can now be exported to / imported from a JSON file for cross-device sharing.
+- All bug-free, lint-clean, visually polished.
+
+Unresolved issues / next-phase recommendations:
+- The ScrollSmoother demo is card-adapted (simulated parallax) since a real ScrollSmoother wraps the entire page and would conflict with the pinned showcase. The code snippet shows the real usage.
+- Could add a theme transition animation (animate CSS color variables on dark/light toggle).
+- Could add a Draggable + InertiaPlugin 2D draggable element (free movement, not just throw).
+- Could add a CustomBounce demo (custom bounce easing curves).
+- Could add a "recently viewed" section tracking the last 5 opened effects (stored in localStorage).
+- Could add a Copy-all-favorites-code button that concatenates the GSAP code from all starred effects.
+- Next cron round should re-QA the 3 new demos + keyboard nav + export/import, then consider adding CustomBounce + a recently-viewed section.

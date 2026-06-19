@@ -12,6 +12,8 @@ import { InertiaPlugin } from "gsap/InertiaPlugin"
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin"
 import { Observer } from "gsap/Observer"
 import { CustomEase } from "gsap/CustomEase"
+import { CustomWiggle } from "gsap/CustomWiggle"
+import { ScrollSmoother } from "gsap/ScrollSmoother"
 import { cn } from "@/lib/utils"
 import { useDemo, type DemoProps } from "./shared"
 
@@ -25,7 +27,9 @@ gsap.registerPlugin(
   InertiaPlugin,
   ScrambleTextPlugin,
   Observer,
-  CustomEase
+  CustomEase,
+  CustomWiggle,
+  ScrollSmoother
 )
 
 /* ------------------------------------------------------------------ */
@@ -926,6 +930,83 @@ export function DraggableSnapCarouselDemo({ trigger }: DemoProps) {
             </div>
           ))}
         </div>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 17. CustomWiggle Shake                                              */
+/* ------------------------------------------------------------------ */
+export function CustomWiggleShakeDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    try {
+      CustomWiggle.create("shakeWiggle", { wiggles: 8, type: "random" })
+    } catch {
+      // already registered
+    }
+    const box = root.querySelector(".cw-box") as HTMLElement
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2 })
+    tl.to(box, {
+      rotation: "shakeWiggle",
+      duration: 0.6,
+      ease: "power2.inOut",
+    })
+    // small x/y wobble layered on top
+    tl.to(
+      box,
+      {
+        x: () => gsap.utils.random(-4, 4),
+        duration: 0.08,
+        repeat: 7,
+        yoyo: true,
+        ease: "none",
+      },
+      0
+    )
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-grid">
+      <div
+        className="cw-box flex h-24 w-32 flex-col items-center justify-center rounded-2xl border border-[var(--accent-rose)]/50 shadow-xl"
+        style={{
+          background: "linear-gradient(135deg, var(--accent-rose), var(--accent-violet))",
+          color: "oklch(0.16 0.012 260)",
+        }}
+      >
+        <div className="text-2xl">⚠️</div>
+        <div className="mt-1 text-xs font-bold">Shake!</div>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 18. ScrollSmoother Parallax (card-adapted demo)                    */
+/* ------------------------------------------------------------------ */
+export function ScrollSmootherParallaxDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    // Animate two layers at different speeds to simulate the parallax effect
+    // that ScrollSmoother's data-speed provides on a full page.
+    const tl = gsap.timeline({ repeat: -1, yoyo: true })
+    tl.to(root.querySelector(".ss-back"), { y: -18, duration: 3, ease: "sine.inOut" })
+    tl.to(root.querySelector(".ss-front"), { y: 14, duration: 3, ease: "sine.inOut" }, 0)
+    tl.to(root.querySelector(".ss-badge"), { rotation: 360, duration: 6, ease: "none" }, 0)
+  })
+
+  return (
+    <div ref={scope} className="relative flex h-full w-full items-center justify-center overflow-hidden bg-mesh">
+      <div className="ss-back pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent-violet)]/20 blur-xl" />
+      <div className="ss-front relative flex flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card/80 px-6 py-5 shadow-xl backdrop-blur-sm">
+        <div
+          className="ss-badge flex h-12 w-12 items-center justify-center rounded-full text-sm font-black text-[oklch(0.16_0.012_260)]"
+          style={{ background: "var(--accent-emerald)" }}
+        >
+          ƒ
+        </div>
+        <div className="text-sm font-bold text-foreground">Buttery smooth</div>
+        <div className="text-[11px] text-muted-foreground">ScrollSmoother parallax</div>
       </div>
     </div>
   )

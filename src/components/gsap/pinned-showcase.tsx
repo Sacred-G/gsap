@@ -157,7 +157,7 @@ export function PinnedShowcase() {
         <div className="p-panel flex h-full w-screen shrink-0 items-center justify-center px-6">
           <div className="max-w-lg text-center">
             <div className="p-intro-anim text-6xl font-black tracking-tight text-gradient sm:text-8xl">
-              47
+              50
             </div>
             <p className="p-intro-anim mt-3 text-base text-muted-foreground sm:text-lg">
               hand-crafted effects across 8 categories — from basic tweens to

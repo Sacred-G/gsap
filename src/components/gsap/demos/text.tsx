@@ -1,7 +1,10 @@
 'use client'
 
 import gsap from "gsap"
+import { TextPlugin } from "gsap/TextPlugin"
 import { useDemo, type DemoProps } from "./shared"
+
+gsap.registerPlugin(TextPlugin)
 
 export function TextStaggerRevealDemo({ trigger }: DemoProps) {
   const scope = useDemo(trigger, (root) => {
@@ -142,6 +145,35 @@ export function TextMaskRevealDemo({ trigger }: DemoProps) {
           </span>
         </div>
       ))}
+    </div>
+  )
+}
+
+/* ---------- TextPlugin Typewriter ---------- */
+export function TextPluginTypewriterDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const typed = root.querySelector(".tp-typed") as HTMLElement
+    const caret = root.querySelector(".tp-caret") as HTMLElement
+    gsap.set(typed, { text: "" })
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2 })
+    tl.to(typed, {
+      text: "Type. Delete. Repeat.",
+      duration: 2,
+      ease: "none",
+    })
+      .to(caret, { opacity: 0, duration: 0.35, repeat: 4, yoyo: true }, "+=0.3")
+      .to(typed, { text: "", duration: 0.8, ease: "none" })
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <div className="flex items-center font-mono text-xl font-semibold text-foreground sm:text-2xl">
+        <span className="tp-typed" />
+        <span
+          className="tp-caret ml-0.5 inline-block h-6 w-[2px] bg-[var(--accent-emerald)] sm:h-7"
+          style={{ boxShadow: "0 0 8px rgba(16,185,129,0.6)" }}
+        />
+      </div>
     </div>
   )
 }

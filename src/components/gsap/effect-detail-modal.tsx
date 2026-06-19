@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { RotateCw, Maximize2, Share2, Check } from "lucide-react"
+import { RotateCw, Maximize2, Share2, Check, ChevronLeft, ChevronRight } from "lucide-react"
 import type { Effect } from "@/lib/effects"
 import { CATEGORY_ACCENT } from "@/lib/effects"
 import { DEMO_MAP } from "./demos"
@@ -43,11 +43,32 @@ interface Props {
   effect: Effect | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onNavigate?: (direction: "prev" | "next") => void
+  hasPrev?: boolean
+  hasNext?: boolean
 }
 
-export function EffectDetailModal({ effect, open, onOpenChange }: Props) {
+export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasPrev = true, hasNext = true }: Props) {
   const [trigger, setTrigger] = useState(0)
   const [shared, setShared] = useState(false)
+
+  // Keyboard navigation: ← / → to move between effects.
+  useEffect(() => {
+    if (!open || !onNavigate) return
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (e.key === "ArrowLeft" && hasPrev) {
+        e.preventDefault()
+        onNavigate("prev")
+      } else if (e.key === "ArrowRight" && hasNext) {
+        e.preventDefault()
+        onNavigate("next")
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [open, onNavigate, hasPrev, hasNext])
 
   if (!effect) {
     return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="sr-only" /></Dialog>
@@ -123,6 +144,31 @@ export function EffectDetailModal({ effect, open, onOpenChange }: Props) {
             withLabel
             className="absolute bottom-3 right-3 z-10 border border-border/60 bg-background/80 backdrop-blur-sm"
           />
+          {/* Prev / Next nav buttons */}
+          {onNavigate && (
+            <>
+              <button
+                type="button"
+                onClick={() => hasPrev && onNavigate("prev")}
+                disabled={!hasPrev}
+                aria-label="Previous effect"
+                title="Previous (←)"
+                className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/60 bg-background/80 text-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-background disabled:pointer-events-none disabled:opacity-30"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => hasNext && onNavigate("next")}
+                disabled={!hasNext}
+                aria-label="Next effect"
+                title="Next (→)"
+                className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/60 bg-background/80 text-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-background disabled:pointer-events-none disabled:opacity-30"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
         </div>
 
         <DialogHeader className="px-6 pt-5">

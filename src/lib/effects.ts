@@ -1258,4 +1258,76 @@ Draggable.create(track, {
   snap: { x: (x) => gsap.utils.snap(snapPoints, x) },
 });`,
   },
+  {
+    id: "textplugin-typewriter",
+    title: "TextPlugin Typewriter",
+    category: "Text",
+    difficulty: "Easy",
+    isNew: true,
+    description: "The official TextPlugin types text character-by-character with a blinking caret — cleaner than manual proxy tweens and supports HTML and nested elements.",
+    tags: ["TextPlugin", "typewriter", "text"],
+    code: `import gsap from "gsap";
+import { TextPlugin } from "gsap/TextPlugin";
+gsap.registerPlugin(TextPlugin);
+
+const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.5 });
+
+tl.to(".typed", {
+  text: "Type. Delete. Repeat.",
+  duration: 2,
+  ease: "none",
+})
+  .to(".caret", { opacity: 0, duration: 0.4, repeat: 3, yoyo: true })
+  .to(".typed", { text: "", duration: 1, ease: "none" });`,
+  },
+  {
+    id: "customwiggle-shake",
+    title: "CustomWiggle Shake",
+    category: "Advanced",
+    difficulty: "Medium",
+    isNew: true,
+    description: "CustomWiggle generates organic, non-repeating wiggle patterns — here a smooth random shake that's perfect for error states, notifications, and playful feedback.",
+    tags: ["CustomWiggle", "wiggle", "shake"],
+    code: `import gsap from "gsap";
+import { CustomWiggle } from "gsap/CustomWiggle";
+import { CustomEase } from "gsap/CustomEase";
+gsap.registerPlugin(CustomWiggle, CustomEase);
+
+// type: "random" | "uniform" | "smooth", wiggles: count
+CustomWiggle.create("shake", { wiggles: 8, type: "random" });
+
+gsap.to(".box", {
+  rotation: "shake",
+  duration: 0.6,
+  ease: "power2.inOut",
+  repeat: -1,
+  repeatDelay: 1,
+});`,
+  },
+  {
+    id: "scrollsmoother-parallax",
+    title: "ScrollSmoother Parallax",
+    category: "Scroll",
+    difficulty: "Hard",
+    isNew: true,
+    description: "ScrollSmoother wraps the page in a buttery-smooth scroll container with built-in parallax effects via data-speed attributes — the premium scroll experience used on award-winning sites.",
+    tags: ["ScrollSmoother", "smooth", "parallax"],
+    code: `import gsap from "gsap";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
+gsap.registerPlugin(ScrollSmoother);
+
+const smoother = ScrollSmoother.create({
+  wrapper: "#smooth-wrapper",
+  content: "#smooth-content",
+  smooth: 1.2,
+  effects: true,
+});
+
+// Elements with data-speed animate at different rates:
+// <div data-speed="0.5">slow parallax</div>
+// <div data-speed="2">fast parallax</div>
+
+// Jump to a section smoothly
+smoother.scrollTo("#section-3", true);`,
+  },
 ];

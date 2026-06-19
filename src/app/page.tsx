@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Search, Github, Zap, X, Star, ArrowUpDown, Shuffle } from "lucide-react"
+import { Search, Github, Zap, X, Star, ArrowUpDown, Shuffle, Download, Upload } from "lucide-react"
 import { Hero } from "@/components/gsap/hero"
 import { EffectCard } from "@/components/gsap/effect-card"
 import { ThemeToggle } from "@/components/gsap/theme-toggle"
@@ -150,6 +150,68 @@ export default function Home() {
     const random = EFFECTS[Math.floor(Math.random() * EFFECTS.length)]
     setActive(random)
     document.getElementById("library")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
+  // Navigate prev/next through the full registry (consistent regardless of filters).
+  const navigateEffect = (direction: "prev" | "next") => {
+    if (!active) return
+    const idx = EFFECTS.findIndex((e) => e.id === active.id)
+    if (idx === -1) return
+    const nextIdx = direction === "prev"
+      ? (idx - 1 + EFFECTS.length) % EFFECTS.length
+      : (idx + 1) % EFFECTS.length
+    setActive(EFFECTS[nextIdx])
+    // Keep the URL in sync with the deep-link permalink
+    window.history.replaceState(null, "", `#effect=${EFFECTS[nextIdx].id}`)
+  }
+
+  // Export favorites to a downloadable JSON file.
+  const exportFavorites = () => {
+    const data = {
+      type: "gsap-effect-library-favorites",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      favorites: [...favorites],
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "gsap-favorites.json"
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  // Import favorites from a JSON file (merges with existing).
+  const importFavorites = () => {
+    const input = document.createElement("input")
+    input.type = "file"
+    input.accept = "application/json,.json"
+    input.onchange = () => {
+      const file = input.files?.[0]
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result as string)
+          if (Array.isArray(data.favorites)) {
+            // Merge into localStorage via the useFavorites store
+            const existing = new Set<string>(
+              JSON.parse(localStorage.getItem("gsap-lib-favorites") || "[]")
+            )
+            data.favorites.forEach((id: string) => {
+              if (typeof id === "string") existing.add(id)
+            })
+            localStorage.setItem("gsap-lib-favorites", JSON.stringify([...existing]))
+            window.dispatchEvent(new Event("gsap-favorites-change"))
+          }
+        } catch {
+          // ignore malformed JSON
+        }
+      }
+      reader.readAsText(file)
+    }
+    input.click()
   }
 
   return (
@@ -351,6 +413,24 @@ export default function Home() {
                   Favorites
                   {favCount > 0 && <span className="tabular-nums">({favCount})</span>}
                 </button>
+                {favCount > 0 && (
+                  <button
+                    onClick={exportFavorites}
+                    className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-all hover:text-foreground"
+                    title="Export favorites as JSON"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Export
+                  </button>
+                )}
+                <button
+                  onClick={importFavorites}
+                  className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-all hover:text-foreground"
+                  title="Import favorites from JSON"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Import
+                </button>
                 {hasFilters && (
                   <button
                     onClick={resetFilters}
@@ -525,7 +605,12 @@ gsap.from(".fade-up", {
       </footer>
 
       {/* Detail modal (single instance, driven by `active`) */}
-      <EffectDetailModal effect={active} open={!!active} onOpenChange={handleOpenChange} />
+      <EffectDetailModal
+        effect={active}
+        open={!!active}
+        onOpenChange={handleOpenChange}
+        onNavigate={navigateEffect}
+      />
 
       <BackToTop />
     </div>
@@ -535,7 +620,7 @@ gsap.from(".fade-up", {
 const STEPS = [
   {
     title: "Pick an effect",
-    body: "Browse 47 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG, Draggable, Observer & CustomEase. Filter, search, sort, shuffle, or share via permalink.",
+    body: "Browse 50 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG, Draggable, Observer, CustomEase & ScrollSmoother. Filter, search, sort, shuffle, navigate with arrow keys, or share via permalink.",
   },
   {
     title: "Watch it run",
