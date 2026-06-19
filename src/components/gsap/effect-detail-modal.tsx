@@ -1,0 +1,153 @@
+'use client'
+
+import { useState } from "react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog"
+import { RotateCw, Maximize2 } from "lucide-react"
+import type { Effect } from "@/lib/effects"
+import { CATEGORY_ACCENT } from "@/lib/effects"
+import { DEMO_MAP } from "./demos"
+import { CodeBlock } from "./code-block"
+import { StarButton } from "./star-button"
+import { cn } from "@/lib/utils"
+
+const ACCENT_BG: Record<string, string> = {
+  emerald: "bg-[var(--accent-emerald)]/12 text-[var(--accent-emerald)] border-[var(--accent-emerald)]/25",
+  amber: "bg-[var(--accent-amber)]/12 text-[var(--accent-amber)] border-[var(--accent-amber)]/25",
+  rose: "bg-[var(--accent-rose)]/12 text-[var(--accent-rose)] border-[var(--accent-rose)]/25",
+  violet: "bg-[var(--accent-violet)]/12 text-[var(--accent-violet)] border-[var(--accent-violet)]/25",
+}
+
+const ACCENT_TEXT: Record<string, string> = {
+  emerald: "text-[var(--accent-emerald)]",
+  amber: "text-[var(--accent-amber)]",
+  rose: "text-[var(--accent-rose)]",
+  violet: "text-[var(--accent-violet)]",
+}
+
+const ACCENT_DOT: Record<string, string> = {
+  emerald: "bg-[var(--accent-emerald)]",
+  amber: "bg-[var(--accent-amber)]",
+  rose: "bg-[var(--accent-rose)]",
+  violet: "bg-[var(--accent-violet)]",
+}
+
+const DIFFICULTY_LEVEL: Record<string, number> = { Easy: 1, Medium: 2, Hard: 3 }
+
+interface Props {
+  effect: Effect | null
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+export function EffectDetailModal({ effect, open, onOpenChange }: Props) {
+  const [trigger, setTrigger] = useState(0)
+
+  if (!effect) {
+    return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="sr-only" /></Dialog>
+  }
+
+  const Demo = DEMO_MAP[effect.id]
+  const accent = CATEGORY_ACCENT[effect.category]
+  const level = DIFFICULTY_LEVEL[effect.difficulty]
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="scrollbar-thin max-h-[92vh] max-w-3xl overflow-y-auto border-border bg-card p-0 sm:rounded-3xl">
+        {/* Big live preview */}
+        <div className="relative h-64 w-full overflow-hidden rounded-t-3xl border-b border-border/60 sm:h-80">
+          {Demo ? <Demo trigger={trigger} /> : null}
+          <button
+            type="button"
+            onClick={() => setTrigger((t) => t + 1)}
+            className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm transition-all hover:scale-105 hover:bg-background"
+            aria-label="Replay animation"
+          >
+            <RotateCw className="h-3.5 w-3.5" />
+            Replay
+          </button>
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide backdrop-blur-sm",
+                ACCENT_BG[accent]
+              )}
+            >
+              {effect.category}
+            </span>
+          </div>
+          <StarButton
+            id={effect.id}
+            size="md"
+            withLabel
+            className="absolute bottom-3 right-3 z-10 border border-border/60 bg-background/80 backdrop-blur-sm"
+          />
+        </div>
+
+        <DialogHeader className="px-6 pt-5">
+          <div className="flex items-start justify-between gap-4 pr-8">
+            <DialogTitle className="text-2xl font-black tracking-tight">
+              {effect.title}
+            </DialogTitle>
+            <code className={cn("shrink-0 font-mono text-[11px]", ACCENT_TEXT[accent])}>
+              #{effect.id.split("-")[0]}
+            </code>
+          </div>
+          <DialogDescription className="text-[13.5px] leading-relaxed text-muted-foreground">
+            {effect.description}
+          </DialogDescription>
+        </DialogHeader>
+
+        {/* Meta row */}
+        <div className="flex flex-wrap items-center gap-3 px-6 pt-1">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Difficulty</span>
+            <div className="flex gap-0.5">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    i < level ? ACCENT_DOT[accent] : "bg-muted-foreground/30"
+                  )}
+                />
+              ))}
+            </div>
+            <span className={cn("text-[11px] font-semibold", ACCENT_TEXT[accent])}>
+              {effect.difficulty}
+            </span>
+          </div>
+          <span className="h-3 w-px bg-border" />
+          <div className="flex flex-wrap items-center gap-1.5">
+            {effect.tags.map((t) => (
+              <span
+                key={t}
+                className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Code */}
+        <div className="px-6 pb-6 pt-4">
+          <div className="mb-2 flex items-center gap-2">
+            <Maximize2 className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              GSAP code
+            </span>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-border">
+            <CodeBlock code={effect.code} />
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

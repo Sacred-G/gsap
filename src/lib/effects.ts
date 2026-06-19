@@ -597,4 +597,182 @@ tl.from(
   0
 );`,
   },
+  {
+    id: "text-scramble",
+    title: "Text Scramble",
+    category: "Text",
+    difficulty: "Medium",
+    description: "Characters cycle through random symbols before settling into the final word — a hacker-aesthetic reveal driven by a single proxy tween.",
+    tags: ["scramble", "proxy", "onUpdate"],
+    code: `import gsap from "gsap";
+
+const el = document.querySelector(".scramble");
+const final = "SCRAMBLE";
+const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*";
+const proxy = { p: 0 };
+
+gsap.to(proxy, {
+  p: 1,
+  duration: 1.4,
+  ease: "power2.out",
+  onUpdate: () => {
+    const revealed = Math.floor(proxy.p * final.length);
+    let out = "";
+    for (let i = 0; i < final.length; i++) {
+      out += i < revealed ? final[i] : pool[Math.floor(Math.random() * pool.length)];
+    }
+    el.textContent = out;
+  },
+});`,
+  },
+  {
+    id: "hover-swipe-reveal",
+    title: "Swipe Reveal",
+    category: "Hover",
+    difficulty: "Medium",
+    description: "A colored panel slides across on hover to reveal hidden content, then swipes back on leave — great for CTAs and image captions.",
+    tags: ["swipe", "xPercent", "hover"],
+    code: `import gsap from "gsap";
+
+const el = document.querySelector(".swipe-card");
+const layer = el.querySelector(".swipe");
+
+el.addEventListener("mouseenter", () => {
+  gsap.to(layer, { xPercent: 100, duration: 0.5, ease: "power3.out" });
+});
+
+el.addEventListener("mouseleave", () => {
+  gsap.to(layer, { xPercent: 0, duration: 0.5, ease: "power3.out" });
+});`,
+  },
+  {
+    id: "scroll-pinned-reveal",
+    title: "Scrubbed Line Reveal",
+    category: "Scroll",
+    difficulty: "Medium",
+    description: "Lines brighten and rise as you scroll, locked to scroll progress via scrub — the editorial technique used on long-form storytelling pages.",
+    tags: ["ScrollTrigger", "scrub", "stagger"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+gsap.from(".reveal-line", {
+  opacity: 0.15,
+  y: 24,
+  ease: "none",
+  stagger: 0.3,
+  scrollTrigger: {
+    trigger: ".story",
+    start: "top 75%",
+    end: "bottom 60%",
+    scrub: true,
+  },
+});`,
+  },
+  {
+    id: "timeline-progress",
+    title: "Timeline + Progress",
+    category: "Timeline",
+    difficulty: "Medium",
+    description: "A master timeline drives sequential step highlights while a synced progress bar fills — a self-documenting sequence you can scrub.",
+    tags: ["timeline", "progress", "sync"],
+    code: `import gsap from "gsap";
+
+const tl = gsap.timeline();
+
+tl.to(".step", {
+  backgroundColor: "var(--accent-emerald)",
+  color: "#000",
+  duration: 0.5,
+  stagger: 0.5,
+  ease: "power2.out",
+});
+
+// Sync a progress bar to the timeline's full duration
+tl.to(
+  ".progress-bar",
+  { scaleX: 1, duration: tl.duration(), ease: "none" },
+  0
+);`,
+  },
+  {
+    id: "svg-pulse-rings",
+    title: "Pulse Rings",
+    category: "SVG",
+    difficulty: "Easy",
+    description: "Concentric rings scale outward and fade in an infinite overlapping loop — the classic radar / live-indicator pulse.",
+    tags: ["pulse", "loop", "scale"],
+    code: `import gsap from "gsap";
+
+const tl = gsap.timeline({ repeat: -1 });
+
+document.querySelectorAll(".ring").forEach((ring, i) => {
+  tl.fromTo(
+    ring,
+    { scale: 0, opacity: 0.7 },
+    { scale: 1, opacity: 0, duration: 1.8, ease: "power2.out" },
+    i * 0.6
+  );
+});`,
+  },
+  {
+    id: "3d-book-flip",
+    title: "3D Book Open",
+    category: "3D",
+    difficulty: "Medium",
+    description: "Hover the book and its cover swings open on a left hinge, revealing the page beneath — a tactile 3D interaction from pure CSS transforms.",
+    tags: ["3d", "rotateY", "transformOrigin"],
+    code: `import gsap from "gsap";
+
+const book = document.querySelector(".book");
+const cover = book.querySelector(".cover");
+
+book.addEventListener("mouseenter", () => {
+  gsap.to(cover, {
+    rotateY: -160,
+    duration: 0.7,
+    ease: "power3.inOut",
+    transformOrigin: "left center",
+    transformPerspective: 1000,
+  });
+});
+
+book.addEventListener("mouseleave", () => {
+  gsap.to(cover, {
+    rotateY: 0,
+    duration: 0.7,
+    ease: "power3.inOut",
+    transformOrigin: "left center",
+    transformPerspective: 1000,
+  });
+});`,
+  },
+  {
+    id: "motionpath-bezier",
+    title: "Bezier Figure-8",
+    category: "MotionPath",
+    difficulty: "Hard",
+    description: "A marker traces a figure-8 defined purely by coordinate points — no SVG path needed — auto-rotating along the curve infinitely.",
+    tags: ["MotionPathPlugin", "bezier", "autoRotate"],
+    code: `import gsap from "gsap";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+gsap.registerPlugin(MotionPathPlugin);
+
+gsap.to(".dot", {
+  motionPath: {
+    path: [
+      { x: 0, y: 0 },
+      { x: 70, y: -45 },
+      { x: 140, y: 0 },
+      { x: 70, y: 45 },
+      { x: 0, y: 0 },
+    ],
+    curviness: 2,
+    autoRotate: true,
+  },
+  duration: 4,
+  ease: "none",
+  repeat: -1,
+});`,
+  },
 ];

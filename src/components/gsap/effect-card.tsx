@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from "react"
-import { RotateCw, Code2, Code as CodeIcon } from "lucide-react"
+import { RotateCw, Code2, Code as CodeIcon, Maximize2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Effect } from "@/lib/effects"
 import { CATEGORY_ACCENT } from "@/lib/effects"
 import { DEMO_MAP } from "./demos"
 import { CodeBlock } from "./code-block"
+import { StarButton } from "./star-button"
 
 const ACCENT_RING: Record<string, string> = {
   emerald: "ring-[var(--accent-emerald)]/40 hover:ring-[var(--accent-emerald)]/70",
@@ -29,7 +30,19 @@ const ACCENT_BG: Record<string, string> = {
   violet: "bg-[var(--accent-violet)]/12 text-[var(--accent-violet)] border-[var(--accent-violet)]/25",
 }
 
-export function EffectCard({ effect }: { effect: Effect }) {
+const ACCENT_DOT: Record<string, string> = {
+  emerald: "bg-[var(--accent-emerald)]",
+  amber: "bg-[var(--accent-amber)]",
+  rose: "bg-[var(--accent-rose)]",
+  violet: "bg-[var(--accent-violet)]",
+}
+
+interface EffectCardProps {
+  effect: Effect
+  onOpen?: (effect: Effect) => void
+}
+
+export function EffectCard({ effect, onOpen }: EffectCardProps) {
   const [trigger, setTrigger] = useState(0)
   const [codeOpen, setCodeOpen] = useState(false)
 
@@ -37,7 +50,10 @@ export function EffectCard({ effect }: { effect: Effect }) {
   const accent = CATEGORY_ACCENT[effect.category]
   const difficultyLevel = effect.difficulty === "Easy" ? 1 : effect.difficulty === "Medium" ? 2 : 3
 
-  const replay = () => setTrigger((t) => t + 1)
+  const replay = (e?: React.MouseEvent) => {
+    e?.stopPropagation()
+    setTrigger((t) => t + 1)
+  }
 
   return (
     <div
@@ -49,6 +65,22 @@ export function EffectCard({ effect }: { effect: Effect }) {
       {/* Preview */}
       <div className="relative h-52 w-full overflow-hidden border-b border-border/60 sm:h-56">
         {Demo ? <Demo trigger={trigger} /> : null}
+
+        {/* Click-to-expand overlay (sits below the control buttons) */}
+        {onOpen && (
+          <button
+            type="button"
+            onClick={() => onOpen(effect)}
+            aria-label={`Open ${effect.title} in fullscreen`}
+            className="absolute inset-0 z-[5] flex items-end justify-center pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/85 px-3 py-1.5 text-[11px] font-semibold text-foreground backdrop-blur-sm shadow-lg">
+              <Maximize2 className="h-3 w-3" />
+              Expand
+            </span>
+          </button>
+        )}
+
         {/* Top-left category badge */}
         <div className="pointer-events-none absolute left-3 top-3 z-10">
           <span
@@ -60,15 +92,24 @@ export function EffectCard({ effect }: { effect: Effect }) {
             {effect.category}
           </span>
         </div>
-        {/* Top-right replay button */}
-        <button
-          onClick={replay}
-          className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-background"
-          aria-label="Replay animation"
-          title="Replay"
-        >
-          <RotateCw className="h-4 w-4" />
-        </button>
+
+        {/* Top-right controls */}
+        <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+          <StarButton
+            id={effect.id}
+            className="border border-border/60 bg-background/70 backdrop-blur-sm hover:bg-background"
+          />
+          <button
+            type="button"
+            onClick={replay}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-background"
+            aria-label="Replay animation"
+            title="Replay"
+          >
+            <RotateCw className="h-4 w-4" />
+          </button>
+        </div>
+
         {/* Difficulty dots bottom-left */}
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-1.5">
           <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -80,7 +121,7 @@ export function EffectCard({ effect }: { effect: Effect }) {
                 key={i}
                 className={cn(
                   "h-1.5 w-1.5 rounded-full",
-                  i < difficultyLevel ? ACCENT_TEXT[accent].replace("text-", "bg-") : "bg-muted-foreground/30"
+                  i < difficultyLevel ? ACCENT_DOT[accent] : "bg-muted-foreground/30"
                 )}
               />
             ))}
@@ -111,6 +152,7 @@ export function EffectCard({ effect }: { effect: Effect }) {
         {/* Action bar */}
         <div className="flex items-center gap-2 border-t border-border/60 pt-3">
           <button
+            type="button"
             onClick={replay}
             className="inline-flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-secondary/70"
           >
@@ -118,7 +160,11 @@ export function EffectCard({ effect }: { effect: Effect }) {
             Replay
           </button>
           <button
-            onClick={() => setCodeOpen((o) => !o)}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setCodeOpen((o) => !o)
+            }}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
               codeOpen
@@ -129,6 +175,16 @@ export function EffectCard({ effect }: { effect: Effect }) {
             {codeOpen ? <Code2 className="h-3.5 w-3.5" /> : <CodeIcon className="h-3.5 w-3.5" />}
             {codeOpen ? "Hide code" : "View code"}
           </button>
+          {onOpen && (
+            <button
+              type="button"
+              onClick={() => onOpen(effect)}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              Details
+            </button>
+          )}
         </div>
 
         {/* Code panel */}

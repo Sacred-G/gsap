@@ -20,6 +20,15 @@ import { TimelineHeroDemo, TimelineLoaderDemo, EntranceElasticBounceDemo } from 
 import { SvgPathDrawDemo, SvgOrbitDemo, SvgBlobMorphDemo } from "./svg"
 import { ThreeDFlipCardDemo, ThreeDCubeRotateDemo, ThreeDLayeredHoverDemo } from "./threed"
 import { MotionPathFlightDemo, MotionPathTrailDemo } from "./motionpath"
+import {
+  TextScrambleDemo,
+  HoverSwipeRevealDemo,
+  ScrollPinnedRevealDemo,
+  TimelineProgressDemo,
+  SvgPulseRingsDemo,
+  ThreeDBookFlipDemo,
+  MotionPathBezierDemo,
+} from "./extra"
 
 export type DemoComponent = ComponentType<DemoProps>
 
@@ -47,4 +56,11 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "motionpath-flight": MotionPathFlightDemo,
   "motionpath-trail": MotionPathTrailDemo,
   "entrance-elastic-bounce": EntranceElasticBounceDemo,
+  "text-scramble": TextScrambleDemo,
+  "hover-swipe-reveal": HoverSwipeRevealDemo,
+  "scroll-pinned-reveal": ScrollPinnedRevealDemo,
+  "timeline-progress": TimelineProgressDemo,
+  "svg-pulse-rings": SvgPulseRingsDemo,
+  "3d-book-flip": ThreeDBookFlipDemo,
+  "motionpath-bezier": MotionPathBezierDemo,
 }

@@ -1,30 +1,86 @@
 'use client'
 
-import { useMemo, useState } from "react"
-import { Search, Github, Zap, X } from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Search, Github, Zap, X, Star, ArrowUpDown } from "lucide-react"
 import { Hero } from "@/components/gsap/hero"
 import { EffectCard } from "@/components/gsap/effect-card"
 import { ThemeToggle } from "@/components/gsap/theme-toggle"
+import { EffectDetailModal } from "@/components/gsap/effect-detail-modal"
+import { ScrollProgress } from "@/components/gsap/scroll-progress"
+import { BackToTop } from "@/components/gsap/back-to-top"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { CATEGORIES, EFFECTS, type Category, type Difficulty } from "@/lib/effects"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { CATEGORIES, EFFECTS, type Category, type Difficulty, type Effect } from "@/lib/effects"
+import { useFavorites } from "@/hooks/use-favorites"
 import { cn } from "@/lib/utils"
 
 type CatFilter = Category | "All"
 type DiffFilter = Difficulty | "All"
+type SortKey = "featured" | "az" | "difficulty" | "favorites"
 
-const DIFFICULTIES: (DiffFilter)[] = ["All", "Easy", "Medium", "Hard"]
+const DIFFICULTIES: DiffFilter[] = ["All", "Easy", "Medium", "Hard"]
+
+const DIFFICULTY_RANK: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 }
+
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "featured", label: "Featured" },
+  { value: "az", label: "A → Z" },
+  { value: "difficulty", label: "Difficulty" },
+  { value: "favorites", label: "Favorites first" },
+]
+
+// Static category counts (independent of filters).
+const CATEGORY_COUNTS: Record<string, number> = EFFECTS.reduce(
+  (acc, e) => {
+    acc[e.category] = (acc[e.category] || 0) + 1
+    return acc
+  },
+  {} as Record<string, number>
+)
 
 export default function Home() {
   const [cat, setCat] = useState<CatFilter>("All")
   const [diff, setDiff] = useState<DiffFilter>("All")
   const [query, setQuery] = useState("")
+  const [favOnly, setFavOnly] = useState(false)
+  const [sort, setSort] = useState<SortKey>("featured")
+  const [active, setActive] = useState<Effect | null>(null)
+
+  const { favorites, count: favCount } = useFavorites()
+
+  const searchRef = useRef<HTMLInputElement | null>(null)
+
+  // Keyboard shortcut: "/" focuses search, "Esc" clears it.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable
+      if (e.key === "/" && !typing) {
+        e.preventDefault()
+        searchRef.current?.focus()
+        searchRef.current?.select()
+      }
+      if (e.key === "Escape" && !typing && query) {
+        setQuery("")
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [query])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return EFFECTS.filter((e) => {
+    const list = EFFECTS.filter((e) => {
       if (cat !== "All" && e.category !== cat) return false
       if (diff !== "All" && e.difficulty !== diff) return false
+      if (favOnly && !favorites.has(e.id)) return false
       if (!q) return true
       return (
         e.title.toLowerCase().includes(q) ||
@@ -33,10 +89,37 @@ export default function Home() {
         e.category.toLowerCase().includes(q)
       )
     })
-  }, [cat, diff, query])
+
+    const sorted = [...list]
+    switch (sort) {
+      case "az":
+        sorted.sort((a, b) => a.title.localeCompare(b.title))
+        break
+      case "difficulty":
+        sorted.sort((a, b) => DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty])
+        break
+      case "favorites":
+        sorted.sort((a, b) => Number(favorites.has(b.id)) - Number(favorites.has(a.id)))
+        break
+      // "featured" keeps registry order
+    }
+    return sorted
+  }, [cat, diff, query, favOnly, sort, favorites])
+
+  const hasFilters = cat !== "All" || diff !== "All" || !!query || favOnly || sort !== "featured"
+
+  const resetFilters = () => {
+    setCat("All")
+    setDiff("All")
+    setQuery("")
+    setFavOnly(false)
+    setSort("featured")
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <ScrollProgress />
+
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/60 glass">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
@@ -61,6 +144,19 @@ export default function Home() {
             </a>
           </nav>
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden gap-1.5 sm:inline-flex"
+              onClick={() => setFavOnly((v) => !v)}
+              aria-pressed={favOnly}
+            >
+              <Star className={cn("h-4 w-4", favOnly ? "fill-[var(--accent-amber)] text-[var(--accent-amber)]" : "")} />
+              {favOnly ? "Saved" : "Favorites"}
+              {favCount > 0 && (
+                <span className="ml-0.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold">{favCount}</span>
+              )}
+            </Button>
             <Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label="GitHub">
               <Github className="h-4 w-4" />
             </Button>
@@ -85,8 +181,8 @@ export default function Home() {
                 Browse every effect
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-                Filter by category, difficulty or keyword. Each card runs a live preview — open the
-                code panel to copy the GSAP snippet.
+                Filter by category, difficulty or keyword. Each card runs a live preview — star your
+                favorites, expand any demo, then copy the code.
               </p>
             </div>
           </div>
@@ -96,31 +192,44 @@ export default function Home() {
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               {/* Category chips */}
               <div className="scrollbar-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-                {CATEGORIES.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => setCat(c.id)}
-                    className={cn(
-                      "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all",
-                      cat === c.id
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
-                    )}
-                  >
-                    <span className="text-[11px] opacity-70">{c.icon}</span>
-                    {c.label}
-                  </button>
-                ))}
+                {CATEGORIES.map((c) => {
+                  const n = c.id === "All" ? EFFECTS.length : CATEGORY_COUNTS[c.id] || 0
+                  const isActive = cat === c.id
+                  return (
+                    <button
+                      key={c.id}
+                      onClick={() => setCat(c.id)}
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all",
+                        isActive
+                          ? "border-foreground bg-foreground text-background"
+                          : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                      )}
+                    >
+                      <span className="text-[11px] opacity-70">{c.icon}</span>
+                      {c.label}
+                      <span
+                        className={cn(
+                          "ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                          isActive ? "bg-background/20 text-background" : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        {n}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
 
-              {/* Search + difficulty */}
+              {/* Search + difficulty + sort */}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
+                    ref={searchRef}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search effects…"
+                    placeholder="Search effects…  (press /)"
                     className="h-9 w-full rounded-full border-border bg-card pl-9 pr-9 text-sm sm:w-64"
                   />
                   {query && (
@@ -149,28 +258,58 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+                {/* Sort */}
+                <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+                  <SelectTrigger
+                    aria-label="Sort effects"
+                    className="h-9 w-[150px] shrink-0 rounded-full border-border bg-card text-sm font-semibold"
+                  >
+                    <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SORT_OPTIONS.map((o) => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
-            {/* Result count */}
-            <div className="flex items-center justify-between border-y border-border/60 py-2.5 text-xs text-muted-foreground">
+            {/* Result count + favorites toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border/60 py-2.5 text-xs text-muted-foreground">
               <span>
                 Showing <span className="font-bold text-foreground">{filtered.length}</span> of{" "}
                 {EFFECTS.length} effects
                 {cat !== "All" && <> in <span className="font-semibold text-foreground">{cat}</span></>}
+                {favOnly && <> · <span className="font-semibold text-[var(--accent-amber)]">favorites only</span></>}
               </span>
-              {(cat !== "All" || diff !== "All" || query) && (
+              <div className="flex items-center gap-3">
                 <button
-                  onClick={() => {
-                    setCat("All")
-                    setDiff("All")
-                    setQuery("")
-                  }}
-                  className="font-semibold text-foreground underline-offset-2 hover:underline"
+                  onClick={() => setFavOnly((v) => !v)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all",
+                    favOnly
+                      ? "border-[var(--accent-amber)] bg-[var(--accent-amber)]/15 text-[var(--accent-amber)]"
+                      : "border-border text-muted-foreground hover:text-foreground"
+                  )}
+                  aria-pressed={favOnly}
                 >
-                  Reset filters
+                  <Star className={cn("h-3.5 w-3.5", favOnly ? "fill-[var(--accent-amber)]" : "")} />
+                  Favorites
+                  {favCount > 0 && <span className="tabular-nums">({favCount})</span>}
                 </button>
-              )}
+                {hasFilters && (
+                  <button
+                    onClick={resetFilters}
+                    className="font-semibold text-foreground underline-offset-2 hover:underline"
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -178,16 +317,28 @@ export default function Home() {
           {filtered.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((effect) => (
-                <EffectCard key={effect.id} effect={effect} />
+                <EffectCard key={effect.id} effect={effect} onOpen={setActive} />
               ))}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-24 text-center">
-              <div className="text-4xl">🔍</div>
-              <h3 className="mt-3 text-lg font-bold">No effects found</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Try a different keyword or reset the filters.
+              <div className="text-4xl">{favOnly && favCount === 0 ? "★" : "🔍"}</div>
+              <h3 className="mt-3 text-lg font-bold">
+                {favOnly && favCount === 0 ? "No favorites yet" : "No effects found"}
+              </h3>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                {favOnly && favCount === 0
+                  ? "Tap the star on any effect to save it here for quick access."
+                  : "Try a different keyword or reset the filters."}
               </p>
+              {hasFilters && (
+                <button
+                  onClick={resetFilters}
+                  className="mt-4 rounded-full bg-foreground px-4 py-2 text-xs font-semibold text-background"
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
           )}
         </section>
@@ -205,10 +356,10 @@ export default function Home() {
                   See it run. <br /> Copy the code.
                 </h2>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Three steps from inspiration to implementation — no setup, no boilerplate.
+                  Four steps from inspiration to implementation — no setup, no boilerplate.
                 </p>
               </div>
-              <div className="grid gap-5 sm:grid-cols-3 lg:col-span-2">
+              <div className="grid gap-5 sm:grid-cols-2 lg:col-span-2">
                 {STEPS.map((s, i) => (
                   <div key={i} className="rounded-2xl border border-border/60 bg-card p-5">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-foreground text-background text-sm font-black">
@@ -260,7 +411,7 @@ gsap.from(".fade-up", {
               <div className="leading-none">
                 <div className="text-sm font-black">GSAP Effect Library</div>
                 <div className="text-[11px] text-muted-foreground">
-                  Live demos & copyable code · built with Next.js & GreenSock
+                  {EFFECTS.length} live demos & copyable code · built with Next.js & GreenSock
                 </div>
               </div>
             </div>
@@ -275,10 +426,15 @@ gsap.from(".fade-up", {
           </div>
           <div className="mt-8 border-t border-border/60 pt-6 text-center text-[11px] text-muted-foreground">
             * MotionPath & ScrollTrigger ship free inside the gsap package. DrawSVG & MorphSVG are
-            GSAP Club plugins. © {new Date().getFullYear()} — for demonstration purposes.
+            GSAP Club plugins. Favorites are stored locally in your browser. © {new Date().getFullYear()} — for demonstration purposes.
           </div>
         </div>
       </footer>
+
+      {/* Detail modal (single instance, driven by `active`) */}
+      <EffectDetailModal effect={active} open={!!active} onOpenChange={(o) => !o && setActive(null)} />
+
+      <BackToTop />
     </div>
   )
 }
@@ -286,14 +442,18 @@ gsap.from(".fade-up", {
 const STEPS = [
   {
     title: "Pick an effect",
-    body: "Browse 23 hand-crafted effects across 7 categories. Filter by difficulty to match your skill level.",
+    body: "Browse 30 hand-crafted effects across 7 categories. Filter by difficulty, search by keyword, or sort to find your fit.",
   },
   {
     title: "Watch it run",
-    body: "Every preview is live. Hit the replay button to re-trigger the animation as many times as you like.",
+    body: "Every preview is live. Hit replay to re-trigger, or click Expand to open a fullscreen demo with the full code.",
+  },
+  {
+    title: "Star your favorites",
+    body: "Tap the star on any card to save it. Your favorites persist across sessions and filter instantly with one click.",
   },
   {
     title: "Copy the code",
-    body: "Open the code panel and hit copy. Paste the vanilla GSAP snippet straight into your project.",
+    body: "Open the code panel and hit copy. Paste the vanilla GSAP snippet straight into your project — no boilerplate.",
   },
 ]
