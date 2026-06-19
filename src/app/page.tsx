@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/gsap/theme-toggle"
 import { EffectDetailModal } from "@/components/gsap/effect-detail-modal"
 import { ScrollProgress } from "@/components/gsap/scroll-progress"
 import { BackToTop } from "@/components/gsap/back-to-top"
+import { PinnedShowcase } from "@/components/gsap/pinned-showcase"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
@@ -167,6 +168,9 @@ export default function Home() {
 
       <main id="top" className="flex-1">
         <Hero />
+
+        {/* Full-bleed pinned horizontal showcase */}
+        <PinnedShowcase />
 
         {/* Library */}
         <section id="library" className="mx-auto max-w-7xl px-6 py-16">
@@ -442,7 +446,7 @@ gsap.from(".fade-up", {
 const STEPS = [
   {
     title: "Pick an effect",
-    body: "Browse 38 hand-crafted effects across 8 categories — from basics to advanced Flip, SplitText, DrawSVG & MorphSVG. Filter, search, or sort to find your fit.",
+    body: "Browse 41 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG & Draggable. Filter, search, or sort to find your fit.",
   },
   {
     title: "Watch it run",

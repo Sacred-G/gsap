@@ -122,3 +122,48 @@ Unresolved issues / next-phase recommendations:
 - Could add ScrambleTextPlugin demo (text scrambles to a new word) and an Observer-based swipe gallery.
 - Could add a Draggable + InertiaPlugin demo (throwable card with momentum).
 - Next cron round should re-QA the 8 advanced demos, then consider adding Draggable-based interactions and a pinned ScrollTrigger showcase section.
+
+---
+Task ID: 4
+Agent: webDevReview cron (round 3)
+Task: Assess status, QA, then add features + styling polish.
+
+Current project status (assessment):
+- Project was stable from round 3: 38 effects across 8 categories, favorites, modal, sort, scroll progress, back-to-top, keyboard shortcut, all bug-free.
+- QA at start of this round: 38 effects verified, all 8 category filters correct (Text=6, Hover=4, Scroll=5, Timeline=4, SVG=4, 3D=4, Motion Path=3, Advanced=8, total=38), full-page scroll + 9 replays = zero console errors. Project was bug-free, so work focus shifted to advancing worklog recommendations: Draggable interactions + pinned ScrollTrigger showcase + styling polish.
+
+Work Log:
+- Added 3 new Draggable-based effects to the Advanced category (registry: `src/lib/effects.ts`):
+  1. Draggable Throw Card — Draggable + InertiaPlugin: grab the card, throw it with momentum, elastic snap-back to center
+  2. Magnifying Dock — proximity-driven scale: macOS-style dock where icons grow as the cursor approaches (uses gsap.utils.clamp + pointermove)
+  3. Draggable Slider — Draggable with liveSnap to tick marks + a fill bar that tracks the knob position + live percentage readout
+- Built the 3 demo components in `src/components/gsap/demos/advanced.tsx` (registered Draggable + InertiaPlugin at module top). Each uses a persistent useEffect for the Draggable/listener setup (cleaned up properly) + useDemo for the entrance animation on replay.
+- Registered the 3 demos in `src/components/gsap/demos/index.tsx`.
+- Added `isNew?: boolean` field to the Effect interface; marked all 11 Advanced effects (8 from round 3 + 3 new) with `isNew: true`.
+- Added a "NEW" badge (amber, pulsing dot) to `src/components/gsap/effect-card.tsx` next to the category badge, shown when `effect.isNew` is true.
+- Built `src/components/gsap/pinned-showcase.tsx` — a full-bleed pinned ScrollTrigger section inserted between the hero and the library. It pins for the duration of the horizontal track width, translating the track x as you scroll vertically, with a gradient progress bar at the bottom. Features 6 panels: an intro ("41 effects") + 5 feature cards (ScrollTrigger, Timelines, SplitText & Flip, MorphSVG & DrawSVG, Draggable), each with accent-colored glow shadows.
+- Wired `<PinnedShowcase />` into `src/app/page.tsx` between `<Hero />` and the library section.
+- Updated hero stats (38→41 effects) and STEPS copy ("41 hand-crafted effects … SplitText, Flip, MorphSVG, DrawSVG & Draggable").
+- Fixed a bug found via VLM: the pinned showcase's per-panel `containerAnimation` reveals left `.p-anim` elements at opacity:0 when the containerAnimation triggers didn't fire in the pinned context, making the cards appear blank. Fixed by removing the containerAnimation reveals entirely, making all feature panel content always visible, and using a simple `gsap.from` entrance animation (with delay) for the first intro panel's `.p-intro-anim` elements. Verified: "41" intro + all feature cards now render with visible content.
+- `bun run lint` passes clean (0 errors, 0 warnings).
+
+Verification results:
+- agent-browser: 41 replay buttons (41 effects), 3 Draggable demos present (Throw Card, Magnifying Dock, Slider), pinned showcase section present, 11 "NEW" badges.
+- Replayed all 11 Advanced demos (incl. 3 new draggable) → ZERO console errors.
+- Scrolled through the full pinned showcase (8× 350px) → horizontal track translates, progress bar fills, ZERO errors.
+- Full-page scroll (12× 600px) → ZERO console errors.
+- VLM (glm-4.6v): Pinned showcase intro "41 and text visible, clean layout, heading 'The full GSAP toolkit' at top"; mid-scroll "card content (title 'Timelines' + description) visible, well-styled, clean hierarchy, number badge"; Throw Card "visible, centered, appears draggable"; Magnifying Dock "emoji icons visible, macOS-style dock"; Slider "track and green knob visible, 0% displayed"; final library "filter chips with count badges (All Effects 41, Text 6), NEW badges visible on cards, well-organized grid, no layout issues".
+
+Stage Summary:
+- Library expanded from 38 → 41 effects. 3 new Draggable-based interactions (throw card with inertia, magnifying dock, slider knob with liveSnap).
+- New full-bleed pinned ScrollTrigger horizontal showcase section demonstrates real pinning + horizontal scrub on the actual page (not just in a card).
+- "NEW" badges (amber, pulsing) highlight the 11 recently-added Advanced effects for discoverability.
+- All bug-free, lint-clean, visually polished.
+
+Unresolved issues / next-phase recommendations:
+- The pinned showcase adds significant scroll length (one viewport per panel). Could add a "skip" button to jump past it.
+- The Magnifying Dock demo uses pointermove proximity (not actual Draggable) — the code snippet is accurate but the demo could be enhanced with Draggable-based reordering.
+- Could add an Observer-based swipe gallery (touch-friendly horizontal scroll without pinning) for mobile, since pinning can be janky on touch.
+- Could add ScrambleTextPlugin demo (official plugin, text scrambles to a new word) and a ScrollSmoother demo.
+- Could add a "shareable permalink" for each effect (e.g. #effect=draggable-throw-card) so the modal opens via URL.
+- Next cron round should re-QA the pinned showcase on scroll (especially the pin release), test the draggable interactions with actual pointer events, and consider adding ScrambleText + Observer demos.

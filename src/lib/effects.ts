@@ -17,6 +17,8 @@ export interface Effect {
   difficulty: Difficulty;
   description: string;
   tags: string[];
+  /** Badge highlighting recently added effects. */
+  isNew?: boolean;
   /** Vanilla GSAP code a user would write to reproduce this effect. */
   code: string;
 }
@@ -782,6 +784,7 @@ gsap.to(".dot", {
     id: "splittext-word-reveal",
     title: "SplitText Word Reveal",
     category: "Advanced",
+    isNew: true,
     difficulty: "Medium",
     description: "The official SplitText plugin splits a headline into words, then each word rises and fades on scroll — the pro-grade text reveal with zero manual DOM surgery.",
     tags: ["SplitText", "words", "ScrollTrigger"],
@@ -808,6 +811,7 @@ gsap.from(split.words, {
     id: "flip-layout-transition",
     title: "FLIP Layout Transition",
     category: "Advanced",
+    isNew: true,
     difficulty: "Hard",
     description: "The Flip plugin captures the old position of elements, the DOM reflows to a new layout, then Flip.from() animates everything smoothly from old → new — the famous FLIP technique in one call.",
     tags: ["Flip", "layout", "transition"],
@@ -834,6 +838,7 @@ Flip.from(state, {
     id: "pinned-stacked-cards",
     title: "Pinned Stacked Cards",
     category: "Advanced",
+    isNew: true,
     difficulty: "Hard",
     description: "Full-screen cards pin and stack as you scroll — each new card slides up and covers the previous one while the one beneath scales down slightly. The signature scroll-storytelling technique.",
     tags: ["ScrollTrigger", "pin", "stack"],
@@ -866,6 +871,7 @@ cards.forEach((card, i) => {
     id: "seamless-infinite-loop",
     title: "Seamless Infinite Loop",
     category: "Advanced",
+    isNew: true,
     difficulty: "Hard",
     description: "A track of items scrolls horizontally forever with no visible jump — duplicated content plus modifiers.wrap keep the position perfectly seamless at the loop boundary.",
     tags: ["modifiers", "wrap", "loop"],
@@ -897,6 +903,7 @@ gsap.to(track, {
     id: "cursor-follow-blob",
     title: "Cursor Follow Blob",
     category: "Advanced",
+    isNew: true,
     difficulty: "Medium",
     description: "A soft blob trails the cursor with smooth lag using gsap.quickTo — the high-performance setter that creates a single reusable tween for continuous pointer-following.",
     tags: ["quickTo", "cursor", "interactive"],
@@ -926,6 +933,7 @@ gsap.to(blob, {
     id: "drawsvg-path",
     title: "DrawSVG Path Drawing",
     category: "Advanced",
+    isNew: true,
     difficulty: "Medium",
     description: "The official DrawSVGPlugin animates the stroke of any SVG path from 0% to 100% — no manual strokeDasharray math, with pixel-accurate length detection built in.",
     tags: ["DrawSVGPlugin", "stroke", "draw"],
@@ -948,6 +956,7 @@ gsap.fromTo(
     id: "morphsvg-shape",
     title: "MorphSVG Shape Morph",
     category: "Advanced",
+    isNew: true,
     difficulty: "Medium",
     description: "The MorphSVGPlugin smoothly interpolates between any two SVG shapes — star to heart to blob — by matching points along the paths. No manual path data wrangling required.",
     tags: ["MorphSVGPlugin", "morph", "shape"],
@@ -977,6 +986,7 @@ tl.to("#shape", {
     id: "3d-carousel-ring",
     title: "3D Carousel Ring",
     category: "Advanced",
+    isNew: true,
     difficulty: "Hard",
     description: "Items are arranged in a 3D ring using rotationZ + translateZ, then the whole ring rotates continuously. Drag-friendly and the foundation of coverflow-style galleries.",
     tags: ["3d", "rotationY", "ring"],
@@ -1000,6 +1010,89 @@ gsap.to(ring, {
   duration: 14,
   ease: "none",
   repeat: -1,
+});`,
+  },
+  {
+    id: "draggable-throw-card",
+    title: "Draggable Throw Card",
+    category: "Advanced",
+    difficulty: "Medium",
+    isNew: true,
+    description: "Grab the card and throw it — InertiaPlugin carries the momentum and snaps it back to center with a bounce. The gold standard for tactile, physics-driven UI elements.",
+    tags: ["Draggable", "InertiaPlugin", "throw"],
+    code: `import gsap from "gsap";
+import { Draggable } from "gsap/Draggable";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
+gsap.registerPlugin(Draggable, InertiaPlugin);
+
+Draggable.create(".throw-card", {
+  type: "x,y",
+  inertia: true,
+  bounds: ".drag-area",
+  edgeResistance: 0.65,
+  throwResistance: 2000,
+  onDragEnd: function () {
+    // Snap back to center after the throw settles
+    gsap.to(this.target, {
+      x: 0,
+      y: 0,
+      duration: 0.8,
+      ease: "elastic.out(1, 0.6)",
+    });
+  },
+});`,
+  },
+  {
+    id: "draggable-magnifying-dock",
+    title: "Magnifying Dock",
+    category: "Advanced",
+    difficulty: "Hard",
+    isNew: true,
+    description: "A macOS-style dock where icons scale up based on cursor proximity — each icon grows as the pointer approaches and shrinks as it leaves, with smooth gsap.to transitions.",
+    tags: ["Draggable", "proximity", "scale"],
+    code: `import gsap from "gsap";
+
+const icons = gsap.utils.toArray(".dock-item");
+const dock = document.querySelector(".dock");
+
+dock.addEventListener("pointermove", (e) => {
+  icons.forEach((icon) => {
+    const r = icon.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const dist = Math.abs(e.clientX - cx);
+    const scale = gsap.utils.clamp(1, 1.8, 1.8 - dist / 120);
+    gsap.to(icon, { scale, duration: 0.3, ease: "power2.out" });
+  });
+});
+
+dock.addEventListener("pointerleave", () => {
+  gsap.to(icons, { scale: 1, duration: 0.4, ease: "power3.out" });
+});`,
+  },
+  {
+    id: "draggable-slider-knob",
+    title: "Draggable Slider",
+    category: "Advanced",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A range slider knob you can drag along a track, with liveSnap to tick marks and a fill bar that tracks the knob position. The foundation of custom audio/video scrubbers.",
+    tags: ["Draggable", "liveSnap", "slider"],
+    code: `import gsap from "gsap";
+import { Draggable } from "gsap/Draggable";
+gsap.registerPlugin(Draggable);
+
+const track = document.querySelector(".track");
+const knob = document.querySelector(".knob");
+const fill = document.querySelector(".fill");
+
+Draggable.create(knob, {
+  type: "x",
+  bounds: track,
+  liveSnap: { x: (x) => Math.round(x / 20) * 20 },
+  onDrag: function () {
+    const pct = this.x / (track.offsetWidth - knob.offsetWidth);
+    gsap.set(fill, { scaleX: pct });
+  },
 });`,
   },
 ];

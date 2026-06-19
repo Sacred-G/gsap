@@ -7,9 +7,11 @@ import { Flip } from "gsap/Flip"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin"
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin"
+import { Draggable } from "gsap/Draggable"
+import { InertiaPlugin } from "gsap/InertiaPlugin"
 import { useDemo, type DemoProps } from "./shared"
 
-gsap.registerPlugin(SplitText, Flip, ScrollTrigger, DrawSVGPlugin, MorphSVGPlugin)
+gsap.registerPlugin(SplitText, Flip, ScrollTrigger, DrawSVGPlugin, MorphSVGPlugin, Draggable, InertiaPlugin)
 
 /* ------------------------------------------------------------------ */
 /* 1. SplitText Word Reveal                                            */
@@ -435,6 +437,203 @@ export function ThreeDCarouselRingDemo({ trigger }: DemoProps) {
             {i + 1}
           </div>
         ))}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. Draggable Throw Card (Draggable + InertiaPlugin)                */
+/* ------------------------------------------------------------------ */
+export function DraggableThrowCardDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, () => {
+    // Entrance only; Draggable is set up in a persistent effect below.
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const card = root.querySelector(".throw-card") as HTMLElement
+    const area = root.querySelector(".drag-area") as HTMLElement
+
+    gsap.set(card, { x: 0, y: 0, rotation: 0 })
+
+    const inst = Draggable.create(card, {
+      type: "x,y",
+      inertia: true,
+      bounds: area,
+      edgeResistance: 0.65,
+      throwResistance: 2000,
+      onDragStart: () => gsap.to(card, { rotation: 4, duration: 0.3 }),
+      onDragEnd: function () {
+        gsap.to(card, {
+          x: 0,
+          y: 0,
+          rotation: 0,
+          duration: 0.9,
+          ease: "elastic.out(1, 0.6)",
+        })
+      },
+    })
+
+    const float = gsap.to(card, {
+      y: "+=6",
+      duration: 1.6,
+      ease: "sine.inOut",
+      yoyo: true,
+      repeat: -1,
+    })
+
+    return () => {
+      inst.forEach((d) => d.kill())
+      float.kill()
+    }
+  }, [])
+
+  return (
+    <div ref={scope} className="drag-area relative flex h-full w-full items-center justify-center overflow-hidden bg-mesh">
+      <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+        drag &amp; throw me
+      </div>
+      <div
+        className="throw-card absolute flex h-24 w-36 cursor-grab flex-col items-center justify-center rounded-2xl border border-[var(--accent-emerald)]/50 shadow-xl active:cursor-grabbing"
+        style={{
+          background: "linear-gradient(135deg, var(--accent-emerald), var(--accent-amber))",
+          color: "oklch(0.16 0.012 260)",
+        }}
+      >
+        <div className="text-2xl">🃏</div>
+        <div className="mt-1 text-xs font-bold">Throw me</div>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. Magnifying Dock (proximity-driven scale)                       */
+/* ------------------------------------------------------------------ */
+export function DraggableMagnifyingDockDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelectorAll(".dock-item"), {
+      y: 30,
+      opacity: 0,
+      duration: 0.5,
+      stagger: 0.05,
+      ease: "back.out(1.7)",
+    })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const dock = root.querySelector(".dock") as HTMLElement
+    const icons = gsap.utils.toArray<HTMLElement>(".dock-item")
+
+    const onMove = (e: PointerEvent) => {
+      icons.forEach((icon) => {
+        const r = icon.getBoundingClientRect()
+        const cx = r.left + r.width / 2
+        const dist = Math.abs(e.clientX - cx)
+        const scale = gsap.utils.clamp(1, 1.9, 1.9 - dist / 90)
+        gsap.to(icon, {
+          scale,
+          y: scale > 1.2 ? -(scale - 1) * 12 : 0,
+          duration: 0.25,
+          ease: "power2.out",
+        })
+      })
+    }
+    const onLeave = () => {
+      gsap.to(icons, { scale: 1, y: 0, duration: 0.4, ease: "power3.out" })
+    }
+    dock.addEventListener("pointermove", onMove)
+    dock.addEventListener("pointerleave", onLeave)
+    return () => {
+      dock.removeEventListener("pointermove", onMove)
+      dock.removeEventListener("pointerleave", onLeave)
+    }
+  }, [])
+
+  const emojis = ["🚀", "⚡", "🎨", "📦", "🔮", "🎯", "✨", "🌊"]
+  return (
+    <div ref={scope} className="flex h-full w-full items-end justify-center overflow-hidden bg-grid pb-6">
+      <div className="dock flex items-end gap-1.5 rounded-2xl border border-border/60 bg-card/60 px-3 py-2 backdrop-blur-sm">
+        {emojis.map((e, i) => (
+          <div
+            key={i}
+            className="dock-item flex h-9 w-9 origin-bottom items-center justify-center rounded-xl bg-muted text-lg"
+            style={{ willChange: "transform" }}
+          >
+            {e}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. Draggable Slider Knob                                          */
+/* ------------------------------------------------------------------ */
+export function DraggableSliderKnobDemo({ trigger }: DemoProps) {
+  const [pct, setPct] = useState(0)
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelector(".slider-wrap"), {
+      scale: 0.8,
+      opacity: 0,
+      duration: 0.6,
+      ease: "back.out(1.7)",
+    })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const track = root.querySelector(".slider-track") as HTMLElement
+    const knob = root.querySelector(".slider-knob") as HTMLElement
+    const fill = root.querySelector(".slider-fill") as HTMLElement
+
+    gsap.set(knob, { x: 0 })
+    gsap.set(fill, { scaleX: 0 })
+
+    const inst = Draggable.create(knob, {
+      type: "x",
+      bounds: track,
+      liveSnap: { x: (x: number) => Math.round(x / 20) * 20 },
+      onDrag: function () {
+        const max = track.offsetWidth - knob.offsetWidth
+        const p = max > 0 ? this.x / max : 0
+        gsap.set(fill, { scaleX: p })
+        setPct(Math.round(p * 100))
+      },
+    })
+
+    return () => {
+      inst.forEach((d) => d.kill())
+    }
+  }, [])
+
+  return (
+    <div ref={scope} className="flex h-full w-full flex-col items-center justify-center gap-5 bg-mesh px-8">
+      <div className="slider-wrap w-full max-w-[240px]">
+        <div className="slider-track relative h-2 w-full rounded-full bg-muted">
+          <div
+            className="slider-fill absolute left-0 top-0 h-full origin-left rounded-full"
+            style={{
+              width: "100%",
+              transform: "scaleX(0)",
+              background: "linear-gradient(90deg, var(--accent-emerald), var(--accent-amber))",
+            }}
+          />
+          <div
+            className="slider-knob absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-background shadow-lg active:cursor-grabbing"
+            style={{ left: 0, background: "var(--accent-emerald)" }}
+          />
+        </div>
+      </div>
+      <div className="flex items-baseline gap-1 font-mono">
+        <span className="text-2xl font-black tabular-nums text-gradient">{pct}</span>
+        <span className="text-sm text-muted-foreground">%</span>
       </div>
     </div>
   )

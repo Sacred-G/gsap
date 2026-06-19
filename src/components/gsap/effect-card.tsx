@@ -81,8 +81,8 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
           </button>
         )}
 
-        {/* Top-left category badge */}
-        <div className="pointer-events-none absolute left-3 top-3 z-10">
+        {/* Top-left badges */}
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-1.5">
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide backdrop-blur-sm",
@@ -91,6 +91,12 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
           >
             {effect.category}
           </span>
+          {effect.isNew && (
+            <span className="inline-flex items-center gap-0.5 rounded-full border border-[var(--accent-amber)]/40 bg-[var(--accent-amber)]/20 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[var(--accent-amber)] backdrop-blur-sm">
+              <span className="h-1 w-1 animate-pulse rounded-full bg-[var(--accent-amber)]" />
+              New
+            </span>
+          )}
         </div>
 
         {/* Top-right controls */}

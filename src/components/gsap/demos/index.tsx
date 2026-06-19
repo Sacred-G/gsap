@@ -38,6 +38,9 @@ import {
   DrawSvgPathDemo,
   MorphSvgShapeDemo,
   ThreeDCarouselRingDemo,
+  DraggableThrowCardDemo,
+  DraggableMagnifyingDockDemo,
+  DraggableSliderKnobDemo,
 } from "./advanced"
 
 export type DemoComponent = ComponentType<DemoProps>
@@ -81,4 +84,7 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "drawsvg-path": DrawSvgPathDemo,
   "morphsvg-shape": MorphSvgShapeDemo,
   "3d-carousel-ring": ThreeDCarouselRingDemo,
+  "draggable-throw-card": DraggableThrowCardDemo,
+  "draggable-magnifying-dock": DraggableMagnifyingDockDemo,
+  "draggable-slider-knob": DraggableSliderKnobDemo,
 }
