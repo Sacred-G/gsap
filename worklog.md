@@ -210,3 +210,47 @@ Unresolved issues / next-phase recommendations:
 - Could add a "Random effect" shuffle button and a dark/light theme transition animation.
 - The pinned showcase could use Observer for horizontal drag-scroll on touch devices instead of vertical-scroll-driven pinning (which can be janky on mobile).
 - Next cron round should re-QA the 4 new demos + the deep-link/share flow, then consider adding ScrollSmoother + CustomEase demos.
+
+---
+Task ID: 6
+Agent: webDevReview cron (round 5)
+Task: Assess status, QA, then add features + styling polish.
+
+Current project status (assessment):
+- Project was stable from round 5: 45 effects across 8 categories, deep-link permalinks, Shuffle button, pinned showcase, draggable demos, NEW badges, all bug-free.
+- QA at start of this round: 45 effects verified, all 8 category filters correct (Text=7, Hover=4, Scroll=6, Timeline=4, SVG=4, 3D=4, Motion Path=3, Advanced=13), replayed all 45 + full scroll + deep-link test = zero console errors. Project was bug-free, so work focus shifted to advancing worklog recommendations: 2 new effects (CustomEase + Draggable snap carousel), Shuffle button, dot indicators, and footer styling polish.
+
+Work Log:
+- Added 2 new effects to the registry (`src/lib/effects.ts`), both marked `isNew: true`:
+  1. CustomEase Curve (Advanced) — CustomEase.create with an SVG-path-defined "springy" easing curve (overshoot bounce); demo shows a ball bouncing with the custom ease + a small animated curve preview in the corner
+  2. Draggable Snap Carousel (Advanced) — Draggable + InertiaPlugin horizontal carousel that snaps to each card's center via gsap.utils.snap; 5 numbered cards, draggable with momentum
+- Registered CustomEase at the top of `src/components/gsap/demos/advanced.tsx`; built both demos there. Registered both in `src/components/gsap/demos/index.tsx`.
+- Added a "Shuffle" button to the page header (`src/app/page.tsx`) that picks a random effect from EFFECTS, opens its modal, and smooth-scrolls to #library. Verified: opens a random effect's modal on each click.
+- Added dot indicators to the Observer Swipe Gallery demo: tracks `currentSlide` state (updated in the goTo function), renders 3 dots that grow + turn emerald for the active slide. VLM confirmed dots visible at bottom.
+- Styling polish on EffectCard: added an ACCENT_GLOW map with category-colored hover shadows (emerald/amber/rose/violet glow at 0.45 opacity), replacing the generic hover:shadow-2xl. Cards now glow in their category's accent color on hover.
+- Rebuilt the footer (`src/app/page.tsx`) from a simple 2-row layout into a rich 3-column grid: brand + description (left), stats cards showing 47 effects / 8 categories / 12+ plugins (middle), and nav links + plugin name badges listing all 12 GSAP plugins used (ScrollTrigger, SplitText, Flip, MorphSVG, DrawSVG, Draggable, Observer, CustomEase, MotionPath, Inertia, ScrambleText, Text) (right). Bottom bar notes "All GSAP plugins are 100% free since v3.13".
+- Updated hero stats (45→47 effects), pinned showcase intro (45→47), and STEPS copy ("47 effects … Draggable, Observer & CustomEase … shuffle, or share via permalink").
+- `bun run lint` passes clean (0 errors, 0 warnings).
+
+Verification results:
+- agent-browser: 47 replay buttons (47 effects), 17 "NEW" badges, Shuffle button present, both new demos present (CustomEase Curve, Draggable Snap Carousel).
+- Shuffle button test: clicked → opened "Mask Line Reveal" modal (random). Esc closed it. Zero errors.
+- Replayed all 47 effects + full page scroll (15× 500px) → ZERO console errors.
+- Category counts verified: Text=7, Scroll=6, Advanced=15 (was 13, +2 new) — total 47.
+- VLM (glm-4.6v): CustomEase "amber/rose gradient ball visible, curve graph subtle but present, clean layout"; Snap Carousel "colored numbered cards visible, clean layout, drag-to-snap hint present"; Observer dots "small dot indicators present at bottom showing current slide position"; footer "3-column layout with brand, stats, nav/plugins, plugin badges visible, clean and well-organized".
+
+Stage Summary:
+- Library expanded from 45 → 47 effects. 2 new effects showcase CustomEase (custom easing curves) and a Draggable snap carousel with InertiaPlugin.
+- New "Shuffle" header button opens a random effect's modal — a surprise-me discovery feature.
+- Observer Swipe Gallery now has dot indicators showing the current slide.
+- Card hover now glows in the category's accent color (emerald/amber/rose/violet) for richer visual feedback.
+- Footer rebuilt into a 3-column layout with live stats and a full list of the 12 GSAP plugins used.
+- All bug-free, lint-clean, visually polished.
+
+Unresolved issues / next-phase recommendations:
+- The Draggable Snap Carousel's snap points are computed once on mount; on window resize they'd be stale. Could add a resize handler that calls Drag.gtable[0].update().
+- Could add a ScrollSmoother-powered smooth-scroll wrapper for the whole page (the smoothest possible scroll experience).
+- Could add a theme transition animation (animate the color variables on toggle).
+- Could add an export/import favorites JSON feature for cross-device sharing.
+- Could add keyboard navigation (arrow keys) to the modal to move between effects.
+- Next cron round should re-QA the 2 new demos + the Shuffle button + the footer, then consider adding ScrollSmoother + keyboard modal navigation.

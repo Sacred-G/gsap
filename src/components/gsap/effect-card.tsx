@@ -16,6 +16,13 @@ const ACCENT_RING: Record<string, string> = {
   violet: "ring-[var(--accent-violet)]/40 hover:ring-[var(--accent-violet)]/70",
 }
 
+const ACCENT_GLOW: Record<string, string> = {
+  emerald: "hover:shadow-[0_24px_60px_-18px_rgba(16,185,129,0.45)]",
+  amber: "hover:shadow-[0_24px_60px_-18px_rgba(245,158,11,0.45)]",
+  rose: "hover:shadow-[0_24px_60px_-18px_rgba(244,63,94,0.45)]",
+  violet: "hover:shadow-[0_24px_60px_-18px_rgba(124,58,237,0.45)]",
+}
+
 const ACCENT_TEXT: Record<string, string> = {
   emerald: "text-[var(--accent-emerald)]",
   amber: "text-[var(--accent-amber)]",
@@ -58,8 +65,9 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ring-1 ring-transparent",
-        ACCENT_RING[accent]
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 ring-1 ring-transparent",
+        ACCENT_RING[accent],
+        ACCENT_GLOW[accent]
       )}
     >
       {/* Preview */}

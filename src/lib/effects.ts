@@ -1206,4 +1206,56 @@ gsap.from(split.chars, {
   transformPerspective: 800,
 });`,
   },
+  {
+    id: "customease-bounce",
+    title: "CustomEase Curve",
+    category: "Advanced",
+    difficulty: "Medium",
+    isNew: true,
+    description: "CustomEase lets you define any easing curve from an SVG-style path — here a custom springy bounce with a subtle overshoot that no built-in ease can match.",
+    tags: ["CustomEase", "easing", "spring"],
+    code: `import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
+gsap.registerPlugin(CustomEase);
+
+// "M0,0 C0.4,0 0.2,1 0.6,1.1 0.8,1.15 1,1 1,1"
+CustomEase.create("springy", "M0,0 C0.4,0 0.2,1 0.6,1.1 0.8,1.15 1,1 1,1");
+
+gsap.to(".ball", {
+  y: 0,
+  duration: 1.2,
+  ease: "springy",
+  repeat: -1,
+  yoyo: true,
+});`,
+  },
+  {
+    id: "draggable-snap-carousel",
+    title: "Draggable Snap Carousel",
+    category: "Advanced",
+    difficulty: "Hard",
+    isNew: true,
+    description: "A horizontally draggable carousel that snaps to each card center with InertiaPlugin momentum — the foundation of modern image galleries and product sliders.",
+    tags: ["Draggable", "snap", "carousel"],
+    code: `import gsap from "gsap";
+import { Draggable } from "gsap/Draggable";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
+gsap.registerPlugin(Draggable, InertiaPlugin);
+
+const track = document.querySelector(".carousel-track");
+const cards = gsap.utils.toArray(".carousel-card");
+
+// Snap points = center of each card
+const snapPoints = cards.map(
+  (c) => c.offsetLeft + c.offsetWidth / 2 - window.innerWidth / 2
+);
+
+Draggable.create(track, {
+  type: "x",
+  inertia: true,
+  edgeResistance: 0.65,
+  bounds: { minX: -track.scrollWidth + window.innerWidth, maxX: 0 },
+  snap: { x: (x) => gsap.utils.snap(snapPoints, x) },
+});`,
+  },
 ];

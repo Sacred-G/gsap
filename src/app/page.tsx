@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Search, Github, Zap, X, Star, ArrowUpDown } from "lucide-react"
+import { Search, Github, Zap, X, Star, ArrowUpDown, Shuffle } from "lucide-react"
 import { Hero } from "@/components/gsap/hero"
 import { EffectCard } from "@/components/gsap/effect-card"
 import { ThemeToggle } from "@/components/gsap/theme-toggle"
@@ -146,6 +146,12 @@ export default function Home() {
     setSort("featured")
   }
 
+  const shuffleEffect = () => {
+    const random = EFFECTS[Math.floor(Math.random() * EFFECTS.length)]
+    setActive(random)
+    document.getElementById("library")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollProgress />
@@ -174,6 +180,17 @@ export default function Home() {
             </a>
           </nav>
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden gap-1.5 sm:inline-flex"
+              onClick={shuffleEffect}
+              aria-label="Show me a random effect"
+              title="Surprise me — open a random effect"
+            >
+              <Shuffle className="h-4 w-4" />
+              Shuffle
+            </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -435,31 +452,74 @@ gsap.from(".fade-up", {
 
       {/* Footer */}
       <footer className="mt-auto border-t border-border/60 bg-card/40">
-        <div className="mx-auto max-w-7xl px-6 py-10">
-          <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground text-background">
-                <Zap className="h-4 w-4" />
-              </span>
-              <div className="leading-none">
-                <div className="text-sm font-black">GSAP Effect Library</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {EFFECTS.length} live demos & copyable code · built with Next.js & GreenSock
+        <div className="mx-auto max-w-7xl px-6 py-12">
+          {/* Top: brand + stats + nav */}
+          <div className="grid gap-8 md:grid-cols-3">
+            {/* Brand */}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background">
+                  <Zap className="h-4 w-4" />
+                </span>
+                <div className="leading-none">
+                  <div className="text-sm font-black">GSAP Effect Library</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Live demos & copyable code · built with Next.js & GreenSock
+                  </div>
                 </div>
               </div>
+              <p className="max-w-xs text-[12px] leading-relaxed text-muted-foreground">
+                A curated, production-ready collection of {EFFECTS.length} GSAP animation effects.
+                Every demo runs live in your browser — copy the code and ship it.
+              </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              <a href="#library" className="hover:text-foreground">Library</a>
-              <a href="#categories" className="hover:text-foreground">Categories</a>
-              <a href="#about" className="hover:text-foreground">How it works</a>
-              <a href="https://gsap.com/docs/" target="_blank" rel="noreferrer" className="hover:text-foreground">
-                GSAP Docs ↗
-              </a>
+
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
+                <div className="text-xl font-black text-gradient">{EFFECTS.length}</div>
+                <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Effects</div>
+              </div>
+              <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
+                <div className="text-xl font-black text-gradient">8</div>
+                <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Categories</div>
+              </div>
+              <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
+                <div className="text-xl font-black text-gradient">12+</div>
+                <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Plugins</div>
+              </div>
+            </div>
+
+            {/* Nav + plugins */}
+            <div className="flex flex-col gap-3">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Explore</div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+                <a href="#library" className="text-muted-foreground transition-colors hover:text-foreground">Library</a>
+                <a href="#categories" className="text-muted-foreground transition-colors hover:text-foreground">Categories</a>
+                <a href="#about" className="text-muted-foreground transition-colors hover:text-foreground">How it works</a>
+                <a href="https://gsap.com/docs/" target="_blank" rel="noreferrer" className="text-muted-foreground transition-colors hover:text-foreground">
+                  GSAP Docs ↗
+                </a>
+              </div>
+              <div className="mt-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Plugins used</div>
+              <div className="flex flex-wrap gap-1.5">
+                {["ScrollTrigger", "SplitText", "Flip", "MorphSVG", "DrawSVG", "Draggable", "Observer", "CustomEase", "MotionPath", "Inertia", "ScrambleText", "Text"].map((p) => (
+                  <span key={p} className="rounded-md border border-border/60 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    {p}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="mt-8 border-t border-border/60 pt-6 text-center text-[11px] text-muted-foreground">
-            * MotionPath & ScrollTrigger ship free inside the gsap package. DrawSVG & MorphSVG are
-            GSAP Club plugins. Favorites are stored locally in your browser. © {new Date().getFullYear()} — for demonstration purposes.
+
+          {/* Bottom bar */}
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-center sm:flex-row sm:text-left">
+            <div className="text-[11px] text-muted-foreground">
+              All GSAP plugins are <span className="font-semibold text-foreground">100% free</span> since v3.13. Favorites are stored locally in your browser.
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              © {new Date().getFullYear()} GSAP Effect Library — for demonstration purposes.
+            </div>
           </div>
         </div>
       </footer>
@@ -475,7 +535,7 @@ gsap.from(".fade-up", {
 const STEPS = [
   {
     title: "Pick an effect",
-    body: "Browse 45 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG, Draggable & Observer. Filter, search, sort, or share via permalink.",
+    body: "Browse 47 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG, Draggable, Observer & CustomEase. Filter, search, sort, shuffle, or share via permalink.",
   },
   {
     title: "Watch it run",

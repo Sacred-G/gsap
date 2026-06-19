@@ -45,6 +45,8 @@ import {
   ScrambleTextCycleDemo,
   ObserverSwipeGalleryDemo,
   TextSplitChars3dDemo,
+  CustomEaseBounceDemo,
+  DraggableSnapCarouselDemo,
 } from "./advanced"
 
 export type DemoComponent = ComponentType<DemoProps>
@@ -95,4 +97,6 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "observer-swipe-gallery": ObserverSwipeGalleryDemo,
   "clip-path-reveal": ClipPathRevealDemo,
   "text-split-chars-3d": TextSplitChars3dDemo,
+  "customease-bounce": CustomEaseBounceDemo,
+  "draggable-snap-carousel": DraggableSnapCarouselDemo,
 }

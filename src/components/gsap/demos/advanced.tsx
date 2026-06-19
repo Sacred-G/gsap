@@ -11,6 +11,8 @@ import { Draggable } from "gsap/Draggable"
 import { InertiaPlugin } from "gsap/InertiaPlugin"
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin"
 import { Observer } from "gsap/Observer"
+import { CustomEase } from "gsap/CustomEase"
+import { cn } from "@/lib/utils"
 import { useDemo, type DemoProps } from "./shared"
 
 gsap.registerPlugin(
@@ -22,7 +24,8 @@ gsap.registerPlugin(
   Draggable,
   InertiaPlugin,
   ScrambleTextPlugin,
-  Observer
+  Observer,
+  CustomEase
 )
 
 /* ------------------------------------------------------------------ */
@@ -684,6 +687,7 @@ export function ScrambleTextCycleDemo({ trigger }: DemoProps) {
 /* 13. Observer Swipe Gallery                                          */
 /* ------------------------------------------------------------------ */
 export function ObserverSwipeGalleryDemo({ trigger }: DemoProps) {
+  const [currentSlide, setCurrentSlide] = useState(0)
   const scope = useDemo(trigger, () => {
     // entrance only; Observer set up persistently below
   })
@@ -696,6 +700,7 @@ export function ObserverSwipeGalleryDemo({ trigger }: DemoProps) {
 
     const goTo = (index: number) => {
       current = gsap.utils.clamp(0, slides.length - 1, index)
+      setCurrentSlide(current)
       gsap.to(slides, {
         xPercent: -100 * current,
         duration: 0.6,
@@ -747,9 +752,17 @@ export function ObserverSwipeGalleryDemo({ trigger }: DemoProps) {
           </div>
         ))}
       </div>
-      {/* Hint */}
-      <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-        swipe / drag
+      {/* Dot indicators + hint */}
+      <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2">
+        {panels.map((_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1.5 rounded-full transition-all duration-300",
+              i === currentSlide ? "w-5 bg-[var(--accent-emerald)]" : "w-1.5 bg-muted-foreground/40"
+            )}
+          />
+        ))}
       </div>
     </div>
   )
@@ -795,6 +808,125 @@ export function TextSplitChars3dDemo({ trigger }: DemoProps) {
       >
         TUMBLE
       </h3>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 15. CustomEase Curve                                                */
+/* ------------------------------------------------------------------ */
+export function CustomEaseBounceDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    try {
+      CustomEase.create("springy", "M0,0 C0.4,0 0.2,1 0.6,1.1 0.8,1.15 1,1 1,1")
+    } catch {
+      // already registered
+    }
+    const ball = root.querySelector(".ce-ball") as HTMLElement
+    gsap.set(ball, { y: -80 })
+    gsap.to(ball, {
+      y: 0,
+      duration: 1.2,
+      ease: "springy",
+      repeat: -1,
+      yoyo: true,
+    })
+    // Also animate the curve preview stroke
+    const path = root.querySelector(".ce-path") as SVGPathElement
+    if (path) {
+      const len = path.getTotalLength()
+      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len })
+      gsap.to(path, { strokeDashoffset: 0, duration: 2, ease: "none", repeat: -1, yoyo: true })
+    }
+  })
+
+  return (
+    <div ref={scope} className="relative flex h-full w-full items-center justify-center overflow-hidden bg-grid">
+      {/* Curve preview in corner */}
+      <svg viewBox="0 0 100 100" className="absolute bottom-2 right-2 h-12 w-12 opacity-50">
+        <line x1="0" y1="100" x2="100" y2="0" stroke="currentColor" strokeWidth="0.5" className="text-muted-foreground" />
+        <path
+          className="ce-path"
+          d="M0,100 C40,100 20,0 60,-10 80,-15 100,0 100,0"
+          fill="none"
+          stroke="var(--accent-amber)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+      <div
+        className="ce-ball h-10 w-10 rounded-full"
+        style={{
+          background: "radial-gradient(circle at 35% 35%, var(--accent-amber), var(--accent-rose))",
+          boxShadow: "0 8px 24px -4px rgba(244,63,94,0.5)",
+        }}
+      />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 16. Draggable Snap Carousel                                         */
+/* ------------------------------------------------------------------ */
+export function DraggableSnapCarouselDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, () => {
+    // entrance only; Draggable set up persistently below
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const track = root.querySelector(".carousel-track") as HTMLElement
+    const cards = gsap.utils.toArray<HTMLElement>(".carousel-card")
+
+    // Snap points: center each card in the viewport
+    const getSnap = () =>
+      cards.map((c) => {
+        const r = c.getBoundingClientRect()
+        const trackR = track.getBoundingClientRect()
+        return -(c.offsetLeft + c.offsetWidth / 2 - trackR.width / 2)
+      })
+
+    gsap.set(track, { x: 0 })
+
+    const inst = Draggable.create(track, {
+      type: "x",
+      inertia: true,
+      edgeResistance: 0.65,
+      bounds: { minX: -(track.scrollWidth - root.offsetWidth), maxX: 0 },
+      snap: { x: (x: number) => gsap.utils.snap(getSnap(), x) },
+    })
+
+    return () => {
+      inst.forEach((d) => d.kill())
+    }
+  }, [])
+
+  const items = [
+    { n: "01", color: "var(--accent-emerald)" },
+    { n: "02", color: "var(--accent-amber)" },
+    { n: "03", color: "var(--accent-rose)" },
+    { n: "04", color: "var(--accent-violet)" },
+    { n: "05", color: "var(--accent-emerald)" },
+  ]
+  return (
+    <div ref={scope} className="relative h-full w-full overflow-hidden bg-mesh">
+      <div className="pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+        drag to snap
+      </div>
+      <div className="flex h-full items-center">
+        <div className="carousel-track flex cursor-grab items-center gap-3 px-16 active:cursor-grabbing" style={{ willChange: "transform" }}>
+          {items.map((it, i) => (
+            <div
+              key={i}
+              className="carousel-card flex h-28 w-36 shrink-0 items-center justify-center rounded-2xl text-lg font-black text-[oklch(0.16_0.012_260)] shadow-lg"
+              style={{ background: it.color, opacity: 0.9 }}
+            >
+              {it.n}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
