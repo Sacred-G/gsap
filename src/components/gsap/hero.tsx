@@ -5,10 +5,10 @@ import gsap from "gsap"
 import { Sparkles, ArrowDown, Copy, Zap } from "lucide-react"
 
 const STATS = [
-  { value: "23", label: "Effects" },
-  { value: "7", label: "Categories" },
+  { value: "38", label: "Effects" },
+  { value: "8", label: "Categories" },
   { value: "100%", label: "Copy-paste" },
-  { value: "0", label: "Dependencies*" },
+  { value: "Free", label: "All plugins" },
 ]
 
 export function Hero() {

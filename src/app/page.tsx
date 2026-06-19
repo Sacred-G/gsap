@@ -442,7 +442,7 @@ gsap.from(".fade-up", {
 const STEPS = [
   {
     title: "Pick an effect",
-    body: "Browse 30 hand-crafted effects across 7 categories. Filter by difficulty, search by keyword, or sort to find your fit.",
+    body: "Browse 38 hand-crafted effects across 8 categories — from basics to advanced Flip, SplitText, DrawSVG & MorphSVG. Filter, search, or sort to find your fit.",
   },
   {
     title: "Watch it run",

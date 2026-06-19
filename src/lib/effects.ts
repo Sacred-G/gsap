@@ -5,7 +5,8 @@ export type Category =
   | "Timeline"
   | "SVG"
   | "3D"
-  | "MotionPath";
+  | "MotionPath"
+  | "Advanced";
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
 
@@ -29,6 +30,7 @@ export const CATEGORIES: { id: Category | "All"; label: string; icon: string }[]
   { id: "SVG", label: "SVG & Vector", icon: "◈" },
   { id: "3D", label: "3D Transform", icon: "◇" },
   { id: "MotionPath", label: "Motion Path", icon: "〜" },
+  { id: "Advanced", label: "Advanced", icon: "✸" },
 ];
 
 export const CATEGORY_ACCENT: Record<Category, string> = {
@@ -39,6 +41,7 @@ export const CATEGORY_ACCENT: Record<Category, string> = {
   SVG: "emerald",
   "3D": "amber",
   MotionPath: "violet",
+  Advanced: "rose",
 };
 
 export const EFFECTS: Effect[] = [
@@ -771,6 +774,230 @@ gsap.to(".dot", {
     autoRotate: true,
   },
   duration: 4,
+  ease: "none",
+  repeat: -1,
+});`,
+  },
+  {
+    id: "splittext-word-reveal",
+    title: "SplitText Word Reveal",
+    category: "Advanced",
+    difficulty: "Medium",
+    description: "The official SplitText plugin splits a headline into words, then each word rises and fades on scroll — the pro-grade text reveal with zero manual DOM surgery.",
+    tags: ["SplitText", "words", "ScrollTrigger"],
+    code: `import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(SplitText, ScrollTrigger);
+
+const split = new SplitText(".headline", { type: "words" });
+
+gsap.from(split.words, {
+  yPercent: 120,
+  opacity: 0,
+  duration: 0.8,
+  ease: "power3.out",
+  stagger: 0.08,
+  scrollTrigger: {
+    trigger: ".headline",
+    start: "top 80%",
+  },
+});`,
+  },
+  {
+    id: "flip-layout-transition",
+    title: "FLIP Layout Transition",
+    category: "Advanced",
+    difficulty: "Hard",
+    description: "The Flip plugin captures the old position of elements, the DOM reflows to a new layout, then Flip.from() animates everything smoothly from old → new — the famous FLIP technique in one call.",
+    tags: ["Flip", "layout", "transition"],
+    code: `import gsap from "gsap";
+import { Flip } from "gsap/Flip";
+gsap.registerPlugin(Flip);
+
+// 1. Capture the current state
+const state = Flip.getState(".tile");
+
+// 2. Change the layout (toggle a class, reorder DOM, etc.)
+grid.classList.toggle("grid--compact");
+
+// 3. Animate from the old state to the new one
+Flip.from(state, {
+  targets: ".tile",
+  duration: 0.6,
+  ease: "power2.inOut",
+  absolute: true,
+  stagger: 0.04,
+});`,
+  },
+  {
+    id: "pinned-stacked-cards",
+    title: "Pinned Stacked Cards",
+    category: "Advanced",
+    difficulty: "Hard",
+    description: "Full-screen cards pin and stack as you scroll — each new card slides up and covers the previous one while the one beneath scales down slightly. The signature scroll-storytelling technique.",
+    tags: ["ScrollTrigger", "pin", "stack"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const cards = gsap.utils.toArray(".card");
+
+cards.forEach((card, i) => {
+  gsap.fromTo(
+    card,
+    { y: i === 0 ? 0 : window.innerHeight * 0.6 },
+    {
+      y: 0,
+      ease: "none",
+      scrollTrigger: {
+        trigger: card,
+        start: "top bottom",
+        end: "top top",
+        scrub: true,
+        pin: i === 0,
+        pinSpacing: false,
+      },
+    }
+  );
+});`,
+  },
+  {
+    id: "seamless-infinite-loop",
+    title: "Seamless Infinite Loop",
+    category: "Advanced",
+    difficulty: "Hard",
+    description: "A track of items scrolls horizontally forever with no visible jump — duplicated content plus modifiers.wrap keep the position perfectly seamless at the loop boundary.",
+    tags: ["modifiers", "wrap", "loop"],
+    code: `import gsap from "gsap";
+
+const track = document.querySelector(".loop-track");
+const items = gsap.utils.toArray(".loop-item");
+
+// Duplicate the items so the loop is seamless
+items.forEach((item) => {
+  track.appendChild(item.cloneNode(true));
+});
+
+const totalWidth = track.scrollWidth / 2;
+
+gsap.to(track, {
+  x: -totalWidth,
+  duration: 18,
+  ease: "none",
+  repeat: -1,
+  modifiers: {
+    x: gsap.utils.unitize(
+      (x) => gsap.utils.wrap(0, -totalWidth, parseFloat(x))
+    ),
+  },
+});`,
+  },
+  {
+    id: "cursor-follow-blob",
+    title: "Cursor Follow Blob",
+    category: "Advanced",
+    difficulty: "Medium",
+    description: "A soft blob trails the cursor with smooth lag using gsap.quickTo — the high-performance setter that creates a single reusable tween for continuous pointer-following.",
+    tags: ["quickTo", "cursor", "interactive"],
+    code: `import gsap from "gsap";
+
+const blob = document.querySelector(".blob");
+
+// quickTo returns an optimized setter function
+const xTo = gsap.quickTo(blob, "x", { duration: 0.6, ease: "power3" });
+const yTo = gsap.quickTo(blob, "y", { duration: 0.6, ease: "power3" });
+
+window.addEventListener("pointermove", (e) => {
+  xTo(e.clientX);
+  yTo(e.clientY);
+});
+
+// Optional idle wiggle
+gsap.to(blob, {
+  scale: 1.15,
+  duration: 0.8,
+  ease: "sine.inOut",
+  yoyo: true,
+  repeat: -1,
+});`,
+  },
+  {
+    id: "drawsvg-path",
+    title: "DrawSVG Path Drawing",
+    category: "Advanced",
+    difficulty: "Medium",
+    description: "The official DrawSVGPlugin animates the stroke of any SVG path from 0% to 100% — no manual strokeDasharray math, with pixel-accurate length detection built in.",
+    tags: ["DrawSVGPlugin", "stroke", "draw"],
+    code: `import gsap from "gsap";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+gsap.registerPlugin(DrawSVGPlugin);
+
+gsap.fromTo(
+  ".path",
+  { drawSVG: "0%" },
+  {
+    drawSVG: "100%",
+    duration: 2.4,
+    ease: "power2.inOut",
+    stagger: 0.2,
+  }
+);`,
+  },
+  {
+    id: "morphsvg-shape",
+    title: "MorphSVG Shape Morph",
+    category: "Advanced",
+    difficulty: "Medium",
+    description: "The MorphSVGPlugin smoothly interpolates between any two SVG shapes — star to heart to blob — by matching points along the paths. No manual path data wrangling required.",
+    tags: ["MorphSVGPlugin", "morph", "shape"],
+    code: `import gsap from "gsap";
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+gsap.registerPlugin(MorphSVGPlugin);
+
+const tl = gsap.timeline({ repeat: -1, yoyo: true });
+
+tl.to("#shape", {
+  morphSVG: "#heart",
+  duration: 1.4,
+  ease: "power2.inOut",
+})
+  .to("#shape", {
+    morphSVG: "#blob",
+    duration: 1.4,
+    ease: "power2.inOut",
+  })
+  .to("#shape", {
+    morphSVG: "#star",
+    duration: 1.4,
+    ease: "power2.inOut",
+  });`,
+  },
+  {
+    id: "3d-carousel-ring",
+    title: "3D Carousel Ring",
+    category: "Advanced",
+    difficulty: "Hard",
+    description: "Items are arranged in a 3D ring using rotationZ + translateZ, then the whole ring rotates continuously. Drag-friendly and the foundation of coverflow-style galleries.",
+    tags: ["3d", "rotationY", "ring"],
+    code: `import gsap from "gsap";
+
+const ring = document.querySelector(".ring");
+const items = gsap.utils.toArray(".ring-item");
+const step = 360 / items.length;
+const radius = 220;
+
+items.forEach((item, i) => {
+  gsap.set(item, {
+    rotationY: i * step,
+    // Origin behind the tile swings it forward into a ring
+    transformOrigin: \`50% 50% -\${radius}px\`,
+  });
+});
+
+gsap.to(ring, {
+  rotationY: "+=360",
+  duration: 14,
   ease: "none",
   repeat: -1,
 });`,

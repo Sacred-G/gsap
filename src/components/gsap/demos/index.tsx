@@ -29,6 +29,16 @@ import {
   ThreeDBookFlipDemo,
   MotionPathBezierDemo,
 } from "./extra"
+import {
+  SplitTextWordRevealDemo,
+  FlipLayoutTransitionDemo,
+  PinnedStackedCardsDemo,
+  SeamlessInfiniteLoopDemo,
+  CursorFollowBlobDemo,
+  DrawSvgPathDemo,
+  MorphSvgShapeDemo,
+  ThreeDCarouselRingDemo,
+} from "./advanced"
 
 export type DemoComponent = ComponentType<DemoProps>
 
@@ -63,4 +73,12 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "svg-pulse-rings": SvgPulseRingsDemo,
   "3d-book-flip": ThreeDBookFlipDemo,
   "motionpath-bezier": MotionPathBezierDemo,
+  "splittext-word-reveal": SplitTextWordRevealDemo,
+  "flip-layout-transition": FlipLayoutTransitionDemo,
+  "pinned-stacked-cards": PinnedStackedCardsDemo,
+  "seamless-infinite-loop": SeamlessInfiniteLoopDemo,
+  "cursor-follow-blob": CursorFollowBlobDemo,
+  "drawsvg-path": DrawSvgPathDemo,
+  "morphsvg-shape": MorphSvgShapeDemo,
+  "3d-carousel-ring": ThreeDCarouselRingDemo,
 }

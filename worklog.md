@@ -76,3 +76,49 @@ Unresolved issues / risks / next-phase recommendations:
 - Could add a full-bleed ScrollTrigger showcase section (pinned horizontal gallery) between the hero and the library for extra wow-factor.
 - Could add a "random effect" shuffle button and per-effect permalink deep-links (e.g. `#effect=text-scramble`) so the modal can be opened via URL.
 - Next cron round should re-QA the new favorites/modal/sort flows under the agent-browser, then consider adding 5–7 more advanced effects (e.g. SplitText-style word stagger, Flip plugin layout transition, a draggable card, a pinned horizontal showcase) to push toward ~35 effects.
+
+---
+Task ID: 3
+Agent: main (user request: "add more advanced motion examples")
+Task: Add advanced GSAP motion examples using the full plugin suite.
+
+Work Log:
+- Verified all GSAP plugins are available (GSAP 3.13+ made all plugins free): Flip, SplitText, DrawSVGPlugin, MorphSVGPlugin, Draggable, Observer, ScrollSmoother, ScrambleTextPlugin, etc. — confirmed in node_modules/gsap/ with full .d.ts type definitions.
+- Added a new "Advanced" category (rose accent, ✸ icon) to `src/lib/effects.ts` (Category type, CATEGORIES list, CATEGORY_ACCENT map).
+- Added 8 advanced effects to the EFFECTS registry with realistic, copy-paste GSAP code:
+  1. SplitText Word Reveal — official SplitText plugin, words rise on scroll
+  2. FLIP Layout Transition — Flip.getState + class toggle + Flip.from
+  3. Pinned Stacked Cards — ScrollTrigger pin + cover sequence
+  4. Seamless Infinite Loop — duplicated track + modifiers.wrap for zero-jump loop
+  5. Cursor Follow Blob — gsap.quickTo for performant pointer-following
+  6. DrawSVG Path Drawing — official DrawSVGPlugin, drawSVG "0%"→"100%"
+  7. MorphSVG Shape Morph — MorphSVGPlugin, star↔heart↔blob timeline
+  8. 3D Carousel Ring — rotationY + transformOrigin ring, continuous spin
+- Built all 8 demo components in `src/components/gsap/demos/advanced.tsx`, registering Flip, SplitText, ScrollTrigger, DrawSVGPlugin, MorphSVGPlugin at module top.
+- Registered the 8 demos in `src/components/gsap/demos/index.tsx`.
+- Updated hero stats (23→38 effects, 7→8 categories, "0 Dependencies"→"Free All plugins") and the page STEPS copy to reflect the expanded library.
+- Fixed two bugs found via VLM visual QA:
+  • SeamlessInfiniteLoopDemo: DOM clones accumulated on each replay (gsap.context.revert restores transforms but not manually-appended nodes). Fixed by marking clones with `data-clone` and removing them at the start of each setup before re-duplicating. Verified: 8 originals + 8 clones after multiple replays (no accumulation).
+  • ThreeDCarouselRingDemo: `backfaceVisibility: hidden` was hiding back-facing tiles, and the transformOrigin direction needed correction. Fixed: removed backface-visibility, changed transformOrigin to `50% 50% -${radius}px`, reduced radius to 95px and tile size to 48px, lowered perspective to 700 for stronger depth. Also fixed the registry code snippet to match. Verified: now shows a proper 3D ring with perspective depth (5+ tiles visible, all 8 cycle through as it spins).
+- Fixed the CursorFollowBlobDemo to use a persistent pointermove listener in a separate useEffect (reading scope.current) instead of returning a cleanup from the useDemo setup (which the hook ignores). The blob auto-orbits until the user moves the pointer, then follows the cursor with quickTo lag.
+- `bun run lint` passes clean (0 errors, 0 warnings).
+
+Verification results:
+- agent-browser: 38 replay buttons present (38 effects), Advanced category chip present and filterable (shows 8 advanced effects), hero stat shows "38".
+- Replayed all 8 advanced demos twice → ZERO console errors.
+- Opened FLIP Layout Transition modal → confirmed dialog opens with title, replay button, and code panel.
+- Full-page scroll (10× 700px) → ZERO console errors.
+- VLM (glm-4.6v): MorphSVG "shape renders correctly, centered, clean"; 3D Carousel v3 "5 tiles visible with 3D depth (size variation), spread around a ring, no glitches"; FLIP modal "clean layout with clear sections, animated tiles visible"; final library "filter chips with count badges visible (All Effects 38, Text 6), well-organized card grid, good live previews, no layout issues".
+
+Stage Summary:
+- Library expanded from 30 → 38 effects, 7 → 8 categories.
+- New "Advanced" category showcases the full free GSAP plugin suite: SplitText, Flip, DrawSVGPlugin, MorphSVGPlugin, plus advanced techniques (ScrollTrigger pin stacking, modifiers.wrap seamless loop, gsap.quickTo cursor-follow, 3D rotationY ring).
+- All advanced demos are live, replayable, and bug-free (clone-accumulation and backface-visibility bugs both fixed and verified).
+- Lint clean, server healthy (200 responses).
+
+Unresolved issues / next-phase recommendations:
+- The Pinned Stacked Cards demo runs as a looping auto-cover sequence in the card (true ScrollTrigger pinning needs page scroll room); the code snippet shows the real pin technique. A future phase could add a dedicated full-bleed pinned showcase section on the page itself.
+- The 3D Carousel Ring could be enhanced with Draggable (free plugin) for user-controlled rotation — a natural next addition.
+- Could add ScrambleTextPlugin demo (text scrambles to a new word) and an Observer-based swipe gallery.
+- Could add a Draggable + InertiaPlugin demo (throwable card with momentum).
+- Next cron round should re-QA the 8 advanced demos, then consider adding Draggable-based interactions and a pinned ScrollTrigger showcase section.
