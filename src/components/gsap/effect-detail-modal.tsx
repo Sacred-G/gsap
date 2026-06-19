@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { RotateCw, Maximize2 } from "lucide-react"
+import { RotateCw, Maximize2, Share2, Check } from "lucide-react"
 import type { Effect } from "@/lib/effects"
 import { CATEGORY_ACCENT } from "@/lib/effects"
 import { DEMO_MAP } from "./demos"
@@ -47,9 +47,24 @@ interface Props {
 
 export function EffectDetailModal({ effect, open, onOpenChange }: Props) {
   const [trigger, setTrigger] = useState(0)
+  const [shared, setShared] = useState(false)
 
   if (!effect) {
     return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="sr-only" /></Dialog>
+  }
+
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}#effect=${effect.id}`
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      // ignore — still update the hash below
+    }
+    if (window.location.hash !== `#effect=${effect.id}`) {
+      window.history.replaceState(null, "", `#effect=${effect.id}`)
+    }
+    setShared(true)
+    setTimeout(() => setShared(false), 1800)
   }
 
   const Demo = DEMO_MAP[effect.id]
@@ -62,15 +77,36 @@ export function EffectDetailModal({ effect, open, onOpenChange }: Props) {
         {/* Big live preview */}
         <div className="relative h-64 w-full overflow-hidden rounded-t-3xl border-b border-border/60 sm:h-80">
           {Demo ? <Demo trigger={trigger} /> : null}
-          <button
-            type="button"
-            onClick={() => setTrigger((t) => t + 1)}
-            className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm transition-all hover:scale-105 hover:bg-background"
-            aria-label="Replay animation"
-          >
-            <RotateCw className="h-3.5 w-3.5" />
-            Replay
-          </button>
+          <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setTrigger((t) => t + 1)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm transition-all hover:scale-105 hover:bg-background"
+              aria-label="Replay animation"
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              Replay
+            </button>
+            <button
+              type="button"
+              onClick={share}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/80 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm transition-all hover:scale-105 hover:bg-background"
+              aria-label="Copy share link"
+              title="Copy share link"
+            >
+              {shared ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[var(--accent-emerald)]" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3.5 w-3.5" />
+                  Share
+                </>
+              )}
+            </button>
+          </div>
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2">
             <span
               className={cn(

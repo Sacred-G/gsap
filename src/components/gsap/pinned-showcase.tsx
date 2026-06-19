@@ -115,9 +115,26 @@ export function PinnedShowcase() {
               The full <span className="text-gradient">GSAP</span> toolkit
             </h2>
           </div>
-          <div className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:flex">
-            <span>Keep scrolling</span>
-            <ArrowRight className="h-3.5 w-3.5 animate-pulse" />
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:flex">
+              <span>Keep scrolling</span>
+              <ArrowRight className="h-3.5 w-3.5 animate-pulse" />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById("library")
+                if (el) {
+                  const top = el.getBoundingClientRect().top + window.scrollY - 64
+                  window.scrollTo({ top, behavior: "smooth" })
+                }
+              }}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/80 px-3.5 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm transition-all hover:scale-105 hover:bg-card"
+              aria-label="Skip to the library"
+            >
+              Skip to library
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </div>
@@ -140,7 +157,7 @@ export function PinnedShowcase() {
         <div className="p-panel flex h-full w-screen shrink-0 items-center justify-center px-6">
           <div className="max-w-lg text-center">
             <div className="p-intro-anim text-6xl font-black tracking-tight text-gradient sm:text-8xl">
-              41
+              45
             </div>
             <p className="p-intro-anim mt-3 text-base text-muted-foreground sm:text-lg">
               hand-crafted effects across 8 categories — from basic tweens to

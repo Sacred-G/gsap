@@ -9,9 +9,21 @@ import { DrawSVGPlugin } from "gsap/DrawSVGPlugin"
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin"
 import { Draggable } from "gsap/Draggable"
 import { InertiaPlugin } from "gsap/InertiaPlugin"
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin"
+import { Observer } from "gsap/Observer"
 import { useDemo, type DemoProps } from "./shared"
 
-gsap.registerPlugin(SplitText, Flip, ScrollTrigger, DrawSVGPlugin, MorphSVGPlugin, Draggable, InertiaPlugin)
+gsap.registerPlugin(
+  SplitText,
+  Flip,
+  ScrollTrigger,
+  DrawSVGPlugin,
+  MorphSVGPlugin,
+  Draggable,
+  InertiaPlugin,
+  ScrambleTextPlugin,
+  Observer
+)
 
 /* ------------------------------------------------------------------ */
 /* 1. SplitText Word Reveal                                            */
@@ -635,6 +647,154 @@ export function DraggableSliderKnobDemo({ trigger }: DemoProps) {
         <span className="text-2xl font-black tabular-nums text-gradient">{pct}</span>
         <span className="text-sm text-muted-foreground">%</span>
       </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 12. ScrambleText Cycle (official ScrambleTextPlugin)               */
+/* ------------------------------------------------------------------ */
+export function ScrambleTextCycleDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const el = root.querySelector(".scramble") as HTMLElement
+    const words = ["CREATE", "ANIMATE", "INSPIRE", "SHIP IT"]
+    const tl = gsap.timeline({ repeat: -1 })
+    words.forEach((word) => {
+      tl.to(el, {
+        duration: 1.2,
+        scrambleText: { text: word, chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ#", speed: 0.5 },
+        ease: "none",
+      }).to(el, { duration: 1.4 })
+    })
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <span
+        className="scramble font-mono text-3xl font-black tracking-[0.15em] text-[var(--accent-emerald)] sm:text-4xl"
+        style={{ textShadow: "0 0 18px rgba(16,185,129,0.4)" }}
+      >
+        CREATE
+      </span>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 13. Observer Swipe Gallery                                          */
+/* ------------------------------------------------------------------ */
+export function ObserverSwipeGalleryDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, () => {
+    // entrance only; Observer set up persistently below
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const slides = gsap.utils.toArray<HTMLElement>(".obs-slide")
+    let current = 0
+
+    const goTo = (index: number) => {
+      current = gsap.utils.clamp(0, slides.length - 1, index)
+      gsap.to(slides, {
+        xPercent: -100 * current,
+        duration: 0.6,
+        ease: "power3.inOut",
+      })
+    }
+
+    // Auto-advance for the demo
+    const auto = gsap.timeline({ repeat: -1 })
+    auto.to({}, { duration: 2.2, onComplete: () => goTo((current + 1) % slides.length) })
+
+    const obs = Observer.create({
+      target: root,
+      type: "pointer,touch",
+      preventDefault: false,
+      onRight: () => goTo(current - 1),
+      onLeft: () => goTo(current + 1),
+      onUp: () => goTo(current + 1),
+      onDown: () => goTo(current - 1),
+    })
+
+    return () => {
+      obs.kill()
+      auto.kill()
+    }
+  }, [])
+
+  const panels = [
+    { n: "01", label: "Observe", color: "var(--accent-emerald)" },
+    { n: "02", label: "Swipe", color: "var(--accent-amber)" },
+    { n: "03", label: "Respond", color: "var(--accent-rose)" },
+  ]
+  return (
+    <div ref={scope} className="relative h-full w-full cursor-grab overflow-hidden bg-grid active:cursor-grabbing">
+      <div className="flex h-full" style={{ willChange: "transform" }}>
+        {panels.map((p, i) => (
+          <div
+            key={i}
+            className="obs-slide flex h-full w-full shrink-0 flex-col items-center justify-center gap-2"
+          >
+            <div
+              className="flex h-14 w-14 items-center justify-center rounded-2xl text-sm font-black text-[oklch(0.16_0.012_260)] shadow-lg"
+              style={{ background: p.color }}
+            >
+              {p.n}
+            </div>
+            <div className="text-xl font-black tracking-tight text-foreground">{p.label}</div>
+            <div className="text-[11px] text-muted-foreground">slide {i + 1} / {panels.length}</div>
+          </div>
+        ))}
+      </div>
+      {/* Hint */}
+      <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+        swipe / drag
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 14. 3D Char Tumble (SplitText chars + 3D rotation)                 */
+/* ------------------------------------------------------------------ */
+export function TextSplitChars3dDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const headline = root.querySelector(".headline") as HTMLElement
+    // Reset to plain text each replay, then split
+    headline.innerHTML = "TUMBLE"
+    const split = new SplitText(headline, { type: "chars", charsClass: "char" })
+    gsap.set(split.chars, { display: "inline-block" })
+    // fromTo guarantees the end state is visible even if the tween is interrupted
+    gsap.fromTo(
+      split.chars,
+      {
+        rotationX: -90,
+        rotationY: 45,
+        z: -200,
+        opacity: 0,
+      },
+      {
+        rotationX: 0,
+        rotationY: 0,
+        z: 0,
+        opacity: 1,
+        duration: 1,
+        ease: "power3.out",
+        stagger: { each: 0.06, from: "start" },
+        transformPerspective: 800,
+      }
+    )
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-grid" style={{ perspective: 800 }}>
+      <h3
+        className="headline text-5xl font-black tracking-tight text-[var(--accent-emerald)] sm:text-6xl"
+        style={{ transformStyle: "preserve-3d" }}
+      >
+        TUMBLE
+      </h3>
     </div>
   )
 }

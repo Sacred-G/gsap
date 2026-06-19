@@ -5,7 +5,7 @@ import gsap from "gsap"
 import { Sparkles, ArrowDown, Copy, Zap } from "lucide-react"
 
 const STATS = [
-  { value: "41", label: "Effects" },
+  { value: "45", label: "Effects" },
   { value: "8", label: "Categories" },
   { value: "100%", label: "Copy-paste" },
   { value: "Free", label: "All plugins" },

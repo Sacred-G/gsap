@@ -15,6 +15,7 @@ import {
   ScrollParallaxDemo,
   ScrollCounterDemo,
   ScrollHorizontalDemo,
+  ClipPathRevealDemo,
 } from "./scroll"
 import { TimelineHeroDemo, TimelineLoaderDemo, EntranceElasticBounceDemo } from "./timeline"
 import { SvgPathDrawDemo, SvgOrbitDemo, SvgBlobMorphDemo } from "./svg"
@@ -41,6 +42,9 @@ import {
   DraggableThrowCardDemo,
   DraggableMagnifyingDockDemo,
   DraggableSliderKnobDemo,
+  ScrambleTextCycleDemo,
+  ObserverSwipeGalleryDemo,
+  TextSplitChars3dDemo,
 } from "./advanced"
 
 export type DemoComponent = ComponentType<DemoProps>
@@ -87,4 +91,8 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "draggable-throw-card": DraggableThrowCardDemo,
   "draggable-magnifying-dock": DraggableMagnifyingDockDemo,
   "draggable-slider-knob": DraggableSliderKnobDemo,
+  "scrambletext-cycle": ScrambleTextCycleDemo,
+  "observer-swipe-gallery": ObserverSwipeGalleryDemo,
+  "clip-path-reveal": ClipPathRevealDemo,
+  "text-split-chars-3d": TextSplitChars3dDemo,
 }

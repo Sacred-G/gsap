@@ -1095,4 +1095,115 @@ Draggable.create(knob, {
   },
 });`,
   },
+  {
+    id: "scrambletext-cycle",
+    title: "ScrambleText Cycle",
+    category: "Advanced",
+    difficulty: "Medium",
+    isNew: true,
+    description: "The official ScrambleTextPlugin cycles random characters before settling on the target word, then repeats — perfect for hero headlines and terminal aesthetics.",
+    tags: ["ScrambleTextPlugin", "repeat", "text"],
+    code: `import gsap from "gsap";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+gsap.registerPlugin(ScrambleTextPlugin);
+
+const words = ["CREATE", "ANIMATE", "INSPIRE", "SHIP IT"];
+
+const tl = gsap.timeline({ repeat: -1 });
+
+words.forEach((word) => {
+  tl.to(".scramble", {
+    duration: 1.2,
+    scrambleText: { text: word, chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ#", speed: 0.5 },
+    ease: "none",
+  }).to(".scramble", { duration: 1.4 });
+});`,
+  },
+  {
+    id: "observer-swipe-gallery",
+    title: "Observer Swipe Gallery",
+    category: "Advanced",
+    difficulty: "Hard",
+    isNew: true,
+    description: "The Observer plugin captures drag/wheel/key gestures to drive a gallery — no actual scrolling, fully touch-friendly, with smooth tweening between slides on every gesture.",
+    tags: ["Observer", "swipe", "gallery"],
+    code: `import gsap from "gsap";
+import { Observer } from "gsap/Observer";
+gsap.registerPlugin(Observer);
+
+const slides = gsap.utils.toArray(".slide");
+let current = 0;
+
+function goTo(index) {
+  current = gsap.utils.clamp(0, slides.length - 1, index);
+  gsap.to(slides, {
+    xPercent: -100 * current,
+    duration: 0.6,
+    ease: "power3.inOut",
+  });
+}
+
+Observer.create({
+  target: ".gallery",
+  type: "wheel,pointer,touch",
+  preventDefault: true,
+  onRight: () => goTo(current - 1),
+  onLeft: () => goTo(current + 1),
+  onUp: () => goTo(current + 1),
+  onDown: () => goTo(current - 1),
+});`,
+  },
+  {
+    id: "clip-path-reveal",
+    title: "Clip-Path Image Reveal",
+    category: "Scroll",
+    difficulty: "Medium",
+    isNew: true,
+    description: "An image wipes into view using an animated clip-path inset, scrubbed to scroll progress. A modern alternative to opacity fades for editorial image reveals.",
+    tags: ["clipPath", "ScrollTrigger", "scrub"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+gsap.fromTo(
+  ".reveal-img",
+  { clipPath: "inset(100% 0% 0% 0%)" },
+  {
+    clipPath: "inset(0% 0% 0% 0%)",
+    duration: 1,
+    ease: "power2.out",
+    scrollTrigger: {
+      trigger: ".reveal-img",
+      start: "top 80%",
+      end: "top 30%",
+      scrub: true,
+    },
+  }
+);`,
+  },
+  {
+    id: "text-split-chars-3d",
+    title: "3D Char Tumble",
+    category: "Text",
+    difficulty: "Hard",
+    isNew: true,
+    description: "SplitText splits a headline into individual characters, then each char tumbles in 3D space — rotating on X and Y axes with a stagger for a cinematic title sequence.",
+    tags: ["SplitText", "chars", "3d"],
+    code: `import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
+gsap.registerPlugin(SplitText);
+
+const split = new SplitText(".headline", { type: "chars" });
+
+gsap.from(split.chars, {
+  rotationX: -90,
+  rotationY: 45,
+  z: -200,
+  opacity: 0,
+  duration: 1,
+  ease: "power3.out",
+  stagger: { each: 0.04, from: "start" },
+  transformPerspective: 800,
+});`,
+  },
 ];

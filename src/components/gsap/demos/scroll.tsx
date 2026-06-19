@@ -118,3 +118,40 @@ export function ScrollHorizontalDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+/* ---------- Clip-Path Image Reveal ---------- */
+export function ClipPathRevealDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const img = root.querySelector(".reveal-img") as HTMLElement
+    gsap.set(img, { clipPath: "inset(100% 0% 0% 0%)" })
+    gsap.to(img, {
+      clipPath: "inset(0% 0% 0% 0%)",
+      duration: 1.4,
+      ease: "power2.out",
+      delay: 0.1,
+    })
+  })
+
+  return (
+    <div ref={scope} className="relative flex h-full w-full items-center justify-center overflow-hidden bg-mesh p-6">
+      <div
+        className="reveal-img relative h-36 w-52 overflow-hidden rounded-2xl border border-[var(--accent-rose)]/40 shadow-2xl"
+        style={{ clipPath: "inset(100% 0% 0% 0%)" }}
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--accent-rose), var(--accent-violet) 60%, var(--accent-emerald))",
+          }}
+        />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center text-[oklch(0.16_0.012_260)]">
+            <div className="text-3xl">🖼️</div>
+            <div className="mt-1 text-xs font-bold">Clip-path reveal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

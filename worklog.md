@@ -167,3 +167,46 @@ Unresolved issues / next-phase recommendations:
 - Could add ScrambleTextPlugin demo (official plugin, text scrambles to a new word) and a ScrollSmoother demo.
 - Could add a "shareable permalink" for each effect (e.g. #effect=draggable-throw-card) so the modal opens via URL.
 - Next cron round should re-QA the pinned showcase on scroll (especially the pin release), test the draggable interactions with actual pointer events, and consider adding ScrambleText + Observer demos.
+
+---
+Task ID: 5
+Agent: webDevReview cron (round 4)
+Task: Assess status, QA, then add features + styling polish.
+
+Current project status (assessment):
+- Project was stable from round 4: 41 effects across 8 categories, pinned showcase, draggable demos, NEW badges, favorites, modal, sort, all bug-free.
+- QA at start of this round: 41 effects verified, all 8 category filters correct (Text=6, Hover=4, Scroll=5, Timeline=4, SVG=4, 3D=4, Motion Path=3, Advanced=11), pinned showcase scroll + 9 replays + modal = zero console errors. Project was bug-free, so work focus shifted to advancing worklog recommendations: 4 new effects (ScrambleText, Observer, clip-path, 3D SplitText chars), URL deep-link permalinks, and a "Skip showcase" button.
+
+Work Log:
+- Added 4 new effects to the registry (`src/lib/effects.ts`), all marked `isNew: true`:
+  1. ScrambleText Cycle (Advanced) — official ScrambleTextPlugin, cycles CREATE→ANIMATE→INSPIRE→SHIP IT with random char scrambling
+  2. Observer Swipe Gallery (Advanced) — Observer plugin captures pointer/touch gestures to drive a 3-slide gallery (auto-advances + user-swipable)
+  3. Clip-Path Image Reveal (Scroll) — animated clip-path inset wipes an image into view
+  4. 3D Char Tumble (Text) — SplitText splits "TUMBLE" into chars, each tumbles in 3D (rotationX/rotationY/z) with stagger
+- Registered ScrambleTextPlugin + Observer at the top of `src/components/gsap/demos/advanced.tsx`; built the 3 advanced demos there. Built ClipPathRevealDemo in `src/components/gsap/demos/scroll.tsx`. Registered all 4 in `src/components/gsap/demos/index.tsx`.
+- Added URL deep-link permalinks: `#effect=<id>` opens the detail modal. Implemented in `src/app/page.tsx` via a useEffect that parses the hash on load + on hashchange, finds the matching effect, sets it active, and smooth-scrolls to #library. A `handleOpenChange` callback strips the `#effect=` hash when the modal closes (preserving normal anchors like #library). Added a "Share" button to `src/components/gsap/effect-detail-modal.tsx` that copies the permalink URL to clipboard + sets the hash + shows a "Copied" confirmation.
+- Added a "Skip to library" button to `src/components/gsap/pinned-showcase.tsx` (pointer-events-auto on the otherwise-non-interactive header overlay) that smooth-scrolls past the pinned section to #library.
+- Updated hero stats (41→45 effects), pinned showcase intro number (41→45), and STEPS copy ("45 effects … Draggable & Observer … share via permalink").
+- Fixed a bug found via VLM: the 3D Char Tumble demo's headline was invisible because (a) `gsap.from` left chars at opacity:0 if SplitText didn't complete in time, and (b) the `text-gradient` class (color:transparent + background-clip:text) doesn't propagate to SplitText's wrapper `.char` spans, making them transparent with no background. Fixed by switching to `gsap.fromTo` (guarantees end state) and replacing `text-gradient` with a solid `text-[var(--accent-emerald)]` color. Verified: "TUMBLE" now visible in green.
+- `bun run lint` passes clean (0 errors, 0 warnings).
+
+Verification results:
+- agent-browser: 45 replay buttons (45 effects), all 4 new demo titles present (ScrambleText Cycle, Observer Swipe Gallery, Clip-Path Image Reveal, 3D Char Tumble), 15 "NEW" badges, skip button present, share button present in modal.
+- Deep-link test: reloaded with `#effect=observer-swipe-gallery` → modal auto-opened with correct title. Share button click → hash became `#effect=scrambletext-cycle`. Esc to close → hash cleared. All zero errors.
+- Replayed all 45 effects + full page scroll (15× 500px) + skip button click → ZERO console errors.
+- Category counts verified: Text=7, Hover=4, Scroll=6, Timeline=4, SVG=4, 3D=4, Motion Path=3, Advanced=13 (total=45).
+- VLM (glm-4.6v): ScrambleText "green INSPIRE in monospace, clean, matches demo"; Observer "slide 03/Respond visible, clean layout, swipe hint"; Clip-Path "image card visible, gradient fill rendered, no issues"; 3D Char Tumble (after fix) "TUMBLE displayed in large bold green font".
+
+Stage Summary:
+- Library expanded from 41 → 45 effects. 4 new effects showcase ScrambleTextPlugin, Observer, clip-path animation, and 3D SplitText chars.
+- URL deep-link permalinks (`#effect=<id>`) make any effect shareable — the Share button copies the URL and the hash auto-opens the modal on load.
+- "Skip to library" button on the pinned showcase improves navigation.
+- All bug-free, lint-clean, visually polished.
+
+Unresolved issues / next-phase recommendations:
+- The Observer Swipe Gallery auto-advances every 2.2s; user swipes (pointer/touch) override the auto-advance. Could add visible dot indicators.
+- Could add a ScrollSmoother-powered smooth-scroll wrapper for the whole page (the smoothest possible scroll experience).
+- Could add a CustomEase demo (custom easing curves) and a Draggable + InertiaPlugin carousel with snap points.
+- Could add a "Random effect" shuffle button and a dark/light theme transition animation.
+- The pinned showcase could use Observer for horizontal drag-scroll on touch devices instead of vertical-scroll-driven pinning (which can be janky on mobile).
+- Next cron round should re-QA the 4 new demos + the deep-link/share flow, then consider adding ScrollSmoother + CustomEase demos.

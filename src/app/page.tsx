@@ -76,6 +76,35 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKey)
   }, [query])
 
+  // Deep-link permalinks: open the modal when the URL hash is #effect=<id>
+  // and clear the hash when the modal closes.
+  useEffect(() => {
+    const openFromHash = () => {
+      const m = window.location.hash.match(/^#effect=(.+)$/)
+      if (m) {
+        const eff = EFFECTS.find((e) => e.id === m[1])
+        if (eff) {
+          setActive(eff)
+          // Smooth-scroll the library into view first so the modal context is right
+          document.getElementById("library")?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      }
+    }
+    openFromHash()
+    window.addEventListener("hashchange", openFromHash)
+    return () => window.removeEventListener("hashchange", openFromHash)
+  }, [])
+
+  // When the modal closes, strip the #effect= hash (keep normal anchors like #library).
+  const handleOpenChange = (o: boolean) => {
+    if (!o) {
+      setActive(null)
+      if (window.location.hash.startsWith("#effect=")) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search)
+      }
+    }
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     const list = EFFECTS.filter((e) => {
@@ -436,7 +465,7 @@ gsap.from(".fade-up", {
       </footer>
 
       {/* Detail modal (single instance, driven by `active`) */}
-      <EffectDetailModal effect={active} open={!!active} onOpenChange={(o) => !o && setActive(null)} />
+      <EffectDetailModal effect={active} open={!!active} onOpenChange={handleOpenChange} />
 
       <BackToTop />
     </div>
@@ -446,7 +475,7 @@ gsap.from(".fade-up", {
 const STEPS = [
   {
     title: "Pick an effect",
-    body: "Browse 41 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG & Draggable. Filter, search, or sort to find your fit.",
+    body: "Browse 45 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG, Draggable & Observer. Filter, search, sort, or share via permalink.",
   },
   {
     title: "Watch it run",
