@@ -8,8 +8,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { RotateCw, Maximize2, Share2, Check, ChevronLeft, ChevronRight } from "lucide-react"
+import { RotateCw, Maximize2, Share2, Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react"
 import type { Effect } from "@/lib/effects"
+import { usePromptCart } from "@/hooks/use-prompt-cart"
 import { CATEGORY_ACCENT } from "@/lib/effects"
 import { DEMO_MAP } from "./demos"
 import { CodeBlock } from "./code-block"
@@ -51,6 +52,41 @@ interface Props {
 export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasPrev = true, hasNext = true }: Props) {
   const [trigger, setTrigger] = useState(0)
   const [shared, setShared] = useState(false)
+  const [codeTab, setCodeTab] = useState<"gsap" | "framer" | "css">("gsap")
+  const { addItem, removeItem, hasItem } = usePromptCart()
+  
+  const isInCart = effect ? hasItem(effect.id) : false
+
+  const toggleCart = () => {
+    if (!effect) return
+    if (isInCart) {
+      removeItem(effect.id)
+    } else {
+      addItem({
+        id: effect.id,
+        title: effect.title,
+        category: effect.category,
+        description: effect.description,
+        code: codeTab === "framer" && effect.framerCode 
+          ? effect.framerCode 
+          : codeTab === "css" && effect.cssCode 
+          ? effect.cssCode 
+          : effect.code,
+        source: codeTab === "framer" ? "motion" : codeTab === "css" ? "css" : "gsap"
+      })
+    }
+  }
+
+  const [prevEffectId, setPrevEffectId] = useState<string | undefined>(effect?.id)
+  const [prevOpen, setPrevOpen] = useState<boolean>(open)
+
+  if (effect?.id !== prevEffectId || open !== prevOpen) {
+    setPrevEffectId(effect?.id)
+    setPrevOpen(open)
+    if (open) {
+      setCodeTab("gsap")
+    }
+  }
 
   // Keyboard navigation: ← / → to move between effects.
   useEffect(() => {
@@ -99,6 +135,20 @@ export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasP
         <div className="relative h-64 w-full overflow-hidden rounded-t-3xl border-b border-border/60 sm:h-80">
           {Demo ? <Demo trigger={trigger} /> : null}
           <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleCart}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-sm transition-all hover:scale-105",
+                isInCart
+                  ? "bg-cyan-950/80 text-cyan-400 border-cyan-800/40 hover:bg-cyan-900/50"
+                  : "border-border/60 bg-background/80 text-foreground hover:bg-background"
+              )}
+              title={isInCart ? "Remove from AI Prompt Cart" : "Add to AI Prompt Cart"}
+            >
+              <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+              {isInCart ? "In Prompt" : "Add Prompt"}
+            </button>
             <button
               type="button"
               onClick={() => setTrigger((t) => t + 1)}
@@ -219,14 +269,65 @@ export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasP
 
         {/* Code */}
         <div className="px-6 pb-6 pt-4">
-          <div className="mb-2 flex items-center gap-2">
-            <Maximize2 className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              GSAP code
-            </span>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <Maximize2 className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                {codeTab === "gsap" ? "GSAP code" : codeTab === "framer" ? "Framer Motion code" : "CSS code"}
+              </span>
+            </div>
+
+            {/* Framework switcher tabs */}
+            {(effect.framerCode || effect.cssCode) && (
+              <div className="inline-flex h-8 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground">
+                <button
+                  type="button"
+                  onClick={() => setCodeTab("gsap")}
+                  className={cn(
+                    "inline-flex items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-bold transition-all",
+                    codeTab === "gsap" ? "bg-background text-foreground shadow-sm" : "hover:text-foreground"
+                  )}
+                >
+                  GSAP
+                </button>
+                {effect.framerCode && (
+                  <button
+                    type="button"
+                    onClick={() => setCodeTab("framer")}
+                    className={cn(
+                      "inline-flex items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-bold transition-all",
+                      codeTab === "framer" ? "bg-background text-foreground shadow-sm" : "hover:text-foreground"
+                    )}
+                  >
+                    Framer Motion
+                  </button>
+                )}
+                {effect.cssCode && (
+                  <button
+                    type="button"
+                    onClick={() => setCodeTab("css")}
+                    className={cn(
+                      "inline-flex items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-bold transition-all",
+                      codeTab === "css" ? "bg-background text-foreground shadow-sm" : "hover:text-foreground"
+                    )}
+                  >
+                    CSS
+                  </button>
+                )}
+              </div>
+            )}
           </div>
+
           <div className="overflow-hidden rounded-2xl border border-border">
-            <CodeBlock code={effect.code} />
+            <CodeBlock
+              code={
+                codeTab === "framer" && effect.framerCode
+                  ? effect.framerCode
+                  : codeTab === "css" && effect.cssCode
+                  ? effect.cssCode
+                  : effect.code
+              }
+            />
           </div>
         </div>
       </DialogContent>

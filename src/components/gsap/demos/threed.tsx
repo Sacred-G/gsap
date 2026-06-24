@@ -159,3 +159,162 @@ export function ThreeDLayeredHoverDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+export function ThreeDFoldingPanelDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    // Initial entrance anim
+    gsap.from(root.querySelectorAll(".fold-panel"), {
+      rotateY: -60,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.8,
+      ease: "back.out(1.5)",
+    })
+  })
+
+  const wrapperRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const wrap = wrapperRef.current
+    if (!wrap) return
+    const panels = wrap.querySelectorAll(".fold-panel")
+    const onEnter = () => {
+      gsap.to(panels, {
+        rotateY: -35,
+        stagger: 0.05,
+        duration: 0.6,
+        ease: "power2.out",
+      })
+    }
+    const onLeave = () => {
+      gsap.to(panels, {
+        rotateY: 0,
+        stagger: 0.05,
+        duration: 0.6,
+        ease: "power3.out",
+      })
+    }
+    wrap.addEventListener("mouseenter", onEnter)
+    wrap.addEventListener("mouseleave", onLeave)
+    return () => {
+      wrap.removeEventListener("mouseenter", onEnter)
+      wrap.removeEventListener("mouseleave", onLeave)
+    }
+  }, [])
+
+  const panelsData = [
+    { text: "01", color: "var(--accent-emerald)" },
+    { text: "02", color: "var(--accent-amber)" },
+    { text: "03", color: "var(--accent-rose)" },
+  ]
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh px-6" style={{ perspective: 1000 }}>
+      <div ref={wrapperRef} className="flex gap-2" style={{ transformStyle: "preserve-3d" }}>
+        {panelsData.map((p, i) => (
+          <div
+            key={i}
+            className="fold-panel flex h-24 w-14 items-center justify-center rounded-xl font-black text-[oklch(0.16_0.012_260)] shadow-lg"
+            style={{
+              backgroundColor: p.color,
+              transformOrigin: "left center",
+              transformStyle: "preserve-3d",
+              willChange: "transform",
+            }}
+          >
+            {p.text}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function ThreeDLayeredGlassStackDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    // Initial reveal animation
+    gsap.fromTo(
+      root.querySelectorAll(".stack-layer"),
+      { opacity: 0, scale: 0.8, y: 15 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "back.out(1.5)" }
+    )
+  })
+
+  const stackRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const stack = stackRef.current
+    if (!stack) return
+    const layers = stack.querySelectorAll(".stack-layer")
+
+    const onMove = (e: MouseEvent) => {
+      const r = stack.getBoundingClientRect()
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -25
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 25
+
+      gsap.to(stack, {
+        rotateX: rx,
+        rotateY: ry,
+        duration: 0.4,
+        ease: "power2.out",
+      })
+
+      layers.forEach((layer, i) => {
+        gsap.to(layer, {
+          z: (i + 1) * 30,
+          x: ry * (i + 1) * 0.7,
+          y: -rx * (i + 1) * 0.7,
+          duration: 0.4,
+          ease: "power2.out",
+        })
+      })
+    }
+
+    const onLeave = () => {
+      gsap.to(stack, { rotateX: 0, rotateY: 0, duration: 0.6, ease: "power3.out" })
+      gsap.to(layers, { z: 0, x: 0, y: 0, duration: 0.6, ease: "power3.out" })
+    }
+
+    stack.addEventListener("mousemove", onMove)
+    stack.addEventListener("mouseleave", onLeave)
+    return () => {
+      stack.removeEventListener("mousemove", onMove)
+      stack.removeEventListener("mouseleave", onLeave)
+    }
+  }, [])
+
+  const layersColors = [
+    "linear-gradient(135deg, rgba(244,63,94,0.15), rgba(139,92,246,0.15))",
+    "linear-gradient(135deg, rgba(245,158,11,0.2), rgba(244,63,94,0.2))",
+    "linear-gradient(135deg, rgba(16,185,129,0.25), rgba(245,158,11,0.25))",
+  ]
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh px-6" style={{ perspective: 1200 }}>
+      <div
+        ref={stackRef}
+        className="glass-stack relative h-28 w-44 cursor-pointer"
+        style={{ transformStyle: "preserve-3d", willChange: "transform" }}
+      >
+        {layersColors.map((color, i) => (
+          <div
+            key={i}
+            className="stack-layer absolute inset-0 rounded-2xl border border-white/20 shadow-lg backdrop-blur-md flex items-center justify-center"
+            style={{
+              background: color,
+              transformStyle: "preserve-3d",
+              willChange: "transform",
+            }}
+          >
+            {i === layersColors.length - 1 && (
+              <div className="text-center font-bold text-sm text-foreground">
+                <span className="text-2xl block">🥞</span>
+                Hover to Stack
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+

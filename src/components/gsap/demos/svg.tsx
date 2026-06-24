@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from "react"
 import gsap from "gsap"
 import { useDemo, type DemoProps } from "./shared"
 
@@ -116,3 +117,205 @@ export function SvgBlobMorphDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+export function SvgTextPathDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const textPath = root.querySelector(".text-path-element") as SVGTextPathElement
+    gsap.fromTo(
+      textPath,
+      { attr: { startOffset: "0%" } },
+      {
+        attr: { startOffset: "100%" },
+        duration: 8,
+        ease: "none",
+        repeat: -1,
+      }
+    )
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-grid px-6">
+      <svg viewBox="0 0 300 160" className="h-full w-full max-w-[280px]">
+        <path
+          id="textCurve"
+          d="M10,80 C60,20 100,140 150,80 S240,20 290,80"
+          fill="none"
+          stroke="var(--accent-emerald)"
+          strokeWidth="1"
+          strokeDasharray="4 4"
+          opacity="0.3"
+        />
+        <text className="fill-foreground font-mono text-[10px] font-bold uppercase tracking-[0.1em]">
+          <textPath href="#textCurve" className="text-path-element" startOffset="0%">
+            GreenSock Animation Platform Library Flow •
+          </textPath>
+        </text>
+      </svg>
+    </div>
+  )
+}
+
+export function SvgMorphButtonDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    // Initial entrance bounce
+    gsap.from(root.querySelector(".morph-btn"), {
+      scale: 0.8,
+      opacity: 0,
+      duration: 0.6,
+      ease: "back.out(1.5)",
+    })
+  })
+
+  const btnRef = useRef<HTMLButtonElement | null>(null)
+  useEffect(() => {
+    const btn = btnRef.current
+    if (!btn) return
+    const path = btn.querySelector(".morph-path") as SVGPathElement
+    const blobShape = btn.querySelector("#default-blob-shape") as SVGPathElement
+    const capsuleShape = btn.querySelector("#hover-capsule-shape") as SVGPathElement
+
+    const onEnter = () => {
+      gsap.to(path, {
+        morphSVG: capsuleShape.getAttribute("d")!,
+        duration: 0.7,
+        ease: "elastic.out(1, 0.65)",
+      })
+    }
+
+    const onLeave = () => {
+      gsap.to(path, {
+        morphSVG: blobShape.getAttribute("d")!,
+        duration: 0.7,
+        ease: "elastic.out(1, 0.65)",
+      })
+    }
+
+    btn.addEventListener("mouseenter", onEnter)
+    btn.addEventListener("mouseleave", onLeave)
+    return () => {
+      btn.removeEventListener("mouseenter", onEnter)
+      btn.removeEventListener("mouseleave", onLeave)
+    }
+  }, [])
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-grid px-6">
+      <button
+        ref={btnRef}
+        className="morph-btn relative group h-14 w-40 flex items-center justify-center font-bold text-white cursor-pointer"
+        style={{ background: "none", border: "none" }}
+      >
+        {/* Hidden template paths */}
+        <svg style={{ display: "none" }}>
+          <path id="default-blob-shape" d="M12,4 C38,1 122,8 148,4 C158,18 162,38 148,52 C122,48 38,55 12,52 C-2,38 2,18 12,4 Z" />
+          <path id="hover-capsule-shape" d="M26,4 L134,4 C146,4 156,14 156,26 L156,28 C156,40 146,50 134,50 L26,50 C14,50 4,40 4,28 L4,26 C4,14 14,4 26,4 Z" />
+        </svg>
+
+        {/* Backdrop SVG */}
+        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 160 54" preserveAspectRatio="none">
+          <path
+            className="morph-path fill-[var(--accent-violet)] stroke-[var(--accent-rose)]/30 stroke-2"
+            d="M12,4 C38,1 122,8 148,4 C158,18 162,38 148,52 C122,48 38,55 12,52 C-2,38 2,18 12,4 Z"
+            style={{ filter: "drop-shadow(0 4px 12px rgba(139,92,246,0.35))" }}
+          />
+        </svg>
+
+        <span className="relative z-10 text-sm tracking-wide text-[oklch(0.16_0.012_260)] uppercase transition-transform duration-200 group-hover:scale-105">
+          Morph Button
+        </span>
+      </button>
+    </div>
+  )
+}
+
+export function SvgWaterDisplacementDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const turb = root.querySelector("#water-turbulence") as SVGElement
+    const tl = gsap.timeline({ repeat: -1, yoyo: true })
+    tl.to(turb, {
+      attr: { baseFrequency: "0.02 0.07" },
+      duration: 5,
+      ease: "sine.inOut",
+    }).to(turb, {
+      attr: { baseFrequency: "0.07 0.02" },
+      duration: 5,
+      ease: "sine.inOut",
+    })
+  })
+
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+    const map = card.querySelector("#water-map") as SVGElement
+
+    const onMove = () => {
+      // Create splash ripples by scaling displacement up and spring-settling it
+      gsap.to(map, {
+        attr: { scale: 35 },
+        duration: 0.2,
+        ease: "power2.out",
+        onComplete: () => {
+          gsap.to(map, {
+            attr: { scale: 12 },
+            duration: 0.8,
+            ease: "power3.out",
+          })
+        },
+      })
+    }
+
+    card.addEventListener("pointermove", onMove)
+    return () => card.removeEventListener("pointermove", onMove)
+  }, [])
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-grid px-6">
+      <div
+        ref={cardRef}
+        className="water-card group relative flex h-32 w-52 overflow-hidden rounded-2xl border border-[var(--accent-rose)]/40 shadow-xl cursor-pointer"
+        style={{
+          filter: "url(#water-filter)",
+          background: "linear-gradient(135deg, var(--accent-rose) 0%, var(--accent-violet) 50%, var(--accent-emerald) 100%)",
+        }}
+      >
+        {/* SVG Filter Definition */}
+        <svg className="absolute w-0 h-0">
+          <defs>
+            <filter id="water-filter" x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence
+                id="water-turbulence"
+                type="fractalNoise"
+                baseFrequency="0.04 0.04"
+                numOctaves="2"
+                result="noise"
+              />
+              <feDisplacementMap
+                id="water-map"
+                in="SourceGraphic"
+                in2="noise"
+                scale="12"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
+
+        {/* Card Content (deformed by filter) */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-card/10 backdrop-blur-[2px]">
+          <div className="text-3xl filter drop-shadow-md">🌊</div>
+          <div className="mt-1 text-sm font-black text-white uppercase tracking-wider drop-shadow-md">
+            Water Ripple
+          </div>
+          <div className="text-[10px] font-bold text-white/70 tracking-widest uppercase drop-shadow-md">
+            move pointer
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+

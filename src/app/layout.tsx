@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
+import { PromptCartDrawer } from "@/components/gsap/prompt-cart-drawer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,6 +37,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="help" type="text/plain" href="/llms.txt" title="AI Documentation" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
@@ -47,6 +51,7 @@ export default function RootLayout({
         >
           {children}
           <Toaster />
+          <PromptCartDrawer />
         </ThemeProvider>
       </body>
     </html>

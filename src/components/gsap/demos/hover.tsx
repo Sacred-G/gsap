@@ -139,3 +139,136 @@ export function HoverScaleGlowDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+export function HoverSpotlightCardDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelector(".spotlight-card"), {
+      scale: 0.85,
+      opacity: 0,
+      duration: 0.7,
+      ease: "power3.out",
+    })
+  })
+
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+    const onMove = (e: MouseEvent) => {
+      const r = card.getBoundingClientRect()
+      const x = e.clientX - r.left
+      const y = e.clientY - r.top
+      gsap.to(card, {
+        "--x": `${x}px`,
+        "--y": `${y}px`,
+        duration: 0.3,
+        ease: "power2.out",
+      })
+    }
+    card.addEventListener("mousemove", onMove)
+    return () => card.removeEventListener("mousemove", onMove)
+  }, [])
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-grid px-6">
+      <div
+        ref={cardRef}
+        className="spotlight-card group relative flex h-32 w-52 flex-col items-center justify-center overflow-hidden rounded-2xl border border-border bg-card/45 shadow-xl transition-colors duration-300 hover:bg-card/75"
+        style={{
+          "--x": "0px",
+          "--y": "0px",
+        } as React.CSSProperties}
+      >
+        {/* Glow spotlight background */}
+        <div
+          className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background: "radial-gradient(85px circle at var(--x) var(--y), rgba(16,185,129,0.15), transparent 80%)",
+          }}
+        />
+        {/* Glow spotlight border */}
+        <div
+          className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            border: "2px solid transparent",
+            background: "radial-gradient(85px circle at var(--x) var(--y), rgba(16,185,129,0.65), transparent 80%)",
+            WebkitMask: "linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)",
+            WebkitMaskComposite: "xor",
+            maskComposite: "exclude",
+          }}
+        />
+        <div className="relative z-10 flex flex-col items-center">
+          <div className="text-3xl text-[var(--accent-emerald)] transition-transform duration-300 group-hover:scale-110">🔦</div>
+          <div className="mt-1 text-sm font-semibold text-foreground">Spotlight Card</div>
+          <div className="text-[11px] text-muted-foreground">move pointer inside</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function HoverSparkBurstDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelector(".spark-btn"), {
+      scale: 0.8,
+      opacity: 0,
+      duration: 0.6,
+      ease: "back.out(1.5)",
+    })
+  })
+
+  const btnRef = useRef<HTMLButtonElement | null>(null)
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const btn = btnRef.current
+    if (!btn) return
+    const r = btn.getBoundingClientRect()
+    const px = e.clientX - r.left
+    const py = e.clientY - r.top
+
+    for (let i = 0; i < 15; i++) {
+      const spark = document.createElement("span")
+      spark.className = "absolute pointer-events-none rounded-full"
+      spark.style.width = "6px"
+      spark.style.height = "6px"
+      spark.style.zIndex = "20"
+      btn.appendChild(spark)
+
+      const angle = Math.random() * Math.PI * 2
+      const dist = 30 + Math.random() * 55
+
+      gsap.set(spark, {
+        x: px,
+        y: py,
+        xPercent: -50,
+        yPercent: -50,
+        scale: Math.random() * 0.8 + 0.4,
+        backgroundColor: `hsl(${Math.random() * 360}, 85%, 65%)`,
+      })
+
+      gsap.to(spark, {
+        x: px + Math.cos(angle) * dist,
+        y: py + Math.sin(angle) * dist + 20, // gravity drop
+        opacity: 0,
+        scale: 0,
+        duration: 0.6 + Math.random() * 0.4,
+        ease: "power2.out",
+        onComplete: () => spark.remove(),
+      })
+    }
+  }
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh px-6">
+      <button
+        ref={btnRef}
+        onClick={handleClick}
+        className="spark-btn relative overflow-hidden rounded-full border border-border bg-card px-8 py-3.5 text-sm font-black text-foreground shadow-lg transition-transform duration-150 active:scale-95 hover:border-foreground/30"
+      >
+        Click to burst
+      </button>
+    </div>
+  )
+}
+
+

@@ -6,7 +6,8 @@ export type Category =
   | "SVG"
   | "3D"
   | "MotionPath"
-  | "Advanced";
+  | "Advanced"
+  | "WebGL";
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
 
@@ -21,6 +22,8 @@ export interface Effect {
   isNew?: boolean;
   /** Vanilla GSAP code a user would write to reproduce this effect. */
   code: string;
+  framerCode?: string;
+  cssCode?: string;
 }
 
 export const CATEGORIES: { id: Category | "All"; label: string; icon: string }[] = [
@@ -33,6 +36,7 @@ export const CATEGORIES: { id: Category | "All"; label: string; icon: string }[]
   { id: "3D", label: "3D Transform", icon: "◇" },
   { id: "MotionPath", label: "Motion Path", icon: "〜" },
   { id: "Advanced", label: "Advanced", icon: "✸" },
+  { id: "WebGL", label: "WebGL & 3D", icon: "⎔" },
 ];
 
 export const CATEGORY_ACCENT: Record<Category, string> = {
@@ -44,6 +48,7 @@ export const CATEGORY_ACCENT: Record<Category, string> = {
   "3D": "amber",
   MotionPath: "violet",
   Advanced: "rose",
+  WebGL: "violet",
 };
 
 export const EFFECTS: Effect[] = [
@@ -66,6 +71,55 @@ gsap.from(chars, {
   ease: "power3.out",
   stagger: 0.05,
 });`,
+    framerCode: `import { motion } from "framer-motion";
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 }
+  }
+};
+
+const item = {
+  hidden: { y: 40, opacity: 0 },
+  show: { y: 0, opacity: 1, transition: { duration: 0.8, ease: "easeOut" } }
+};
+
+export function StaggerReveal({ words }) {
+  return (
+    <motion.div variants={container} initial="hidden" animate="show" className="flex">
+      {words.split("").map((c, i) => (
+        <motion.span key={i} variants={item} style={{ display: "inline-block" }}>
+          {c}
+        </motion.span>
+      ))}
+    </motion.div>
+  );
+}`,
+    cssCode: `/* HTML Structure:
+<div class="stagger-container">
+  <span style="--i: 1">G</span>
+  <span style="--i: 2">S</span>
+  <span style="--i: 3">A</span>
+  <span style="--i: 4">P</span>
+</div>
+*/
+
+.stagger-container span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(40px);
+  animation: fadeUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation-delay: calc(var(--i) * 0.05s);
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}`,
   },
   {
     id: "text-wave",
@@ -176,6 +230,39 @@ btn.addEventListener("mouseleave", () => {
     ease: "elastic.out(1, 0.4)",
   });
 });`,
+    framerCode: `import { motion, useMotionValue, useSpring } from "framer-motion";
+
+export function MagneticButton() {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const physics = { type: "spring", stiffness: 150, damping: 15, mass: 0.1 };
+  const springX = useSpring(x, physics);
+  const springY = useSpring(y, physics);
+
+  const handleMouseMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const clientX = e.clientX - r.left - r.width / 2;
+    const clientY = e.clientY - r.top - r.height / 2;
+    x.set(clientX * 0.4);
+    y.set(clientY * 0.4);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.button
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ x: springX, y: springY }}
+    >
+      Hover me
+    </motion.button>
+  );
+}`,
   },
   {
     id: "hover-tilt-3d",
@@ -262,6 +349,44 @@ gsap.from(".fade-up", {
     toggleActions: "play none none reverse",
   },
 });`,
+    framerCode: `import { motion } from "framer-motion";
+
+export function ScrollFadeUp() {
+  return (
+    <motion.div
+      initial={{ y: 60, opacity: 0 }}
+      whileInView={{ y: 0, opacity: 1 }}
+      viewport={{ once: false, margin: "-15%" }}
+      transition={{ duration: 1, ease: [0.25, 1, 0.5, 1] }}
+    >
+      Scroll reveals me
+    </motion.div>
+  );
+}`,
+    cssCode: `/* HTML:
+<div class="scroll-container">
+  <div class="fade-up reveal">Scroll reveals me</div>
+</div>
+*/
+
+/* CSS using modern CSS scroll-driven animations */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up.reveal {
+  animation: fade-in-up 1s cubic-bezier(0.25, 1, 0.5, 1) both;
+  /* Bind to viewport entry */
+  animation-timeline: view();
+  animation-range: entry 10% cover 30%;
+}`,
   },
   {
     id: "scroll-parallax",
@@ -1330,4 +1455,706 @@ const smoother = ScrollSmoother.create({
 // Jump to a section smoothly
 smoother.scrollTo("#section-3", true);`,
   },
+  {
+    id: "text-blur-stagger",
+    title: "Blur Stagger Reveal",
+    category: "Text",
+    difficulty: "Medium",
+    description: "Characters shift up and fade into place while their CSS blur filter smooths out, producing a premium typography transition.",
+    tags: ["stagger", "blur", "entrance"],
+    code: `import gsap from "gsap";
+
+// Wrap each character in a <span class="char">...</span>
+gsap.from(".char", {
+  opacity: 0,
+  filter: "blur(12px)",
+  y: 24,
+  duration: 1,
+  ease: "power3.out",
+  stagger: 0.04,
+});`,
+  },
+  {
+    id: "hover-spotlight-card",
+    title: "Interactive Spotlight Card",
+    category: "Hover",
+    difficulty: "Medium",
+    description: "An overlay gradient follows the cursor coordinates within the card container, dynamically lighting up card borders.",
+    tags: ["mousemove", "custom-properties", "spotlight"],
+    code: `import gsap from "gsap";
+
+const card = document.querySelector(".spotlight-card");
+
+card.addEventListener("mousemove", (e) => {
+  const r = card.getBoundingClientRect();
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  gsap.to(card, {
+    "--x": \`\${x}px\`,
+    "--y": \`\${y}px\`,
+    duration: 0.3,
+    ease: "power2.out",
+  });
+});`,
+  },
+  {
+    id: "scroll-text-highlight",
+    title: "Scroll Highlight Text",
+    category: "Scroll",
+    difficulty: "Medium",
+    description: "As you scroll down, words in a paragraph transition from dim to bright, tracking the reader's progression dynamically.",
+    tags: ["ScrollTrigger", "scrub", "stagger"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+// Wrap each word in a <span class="word">...</span>
+gsap.to(".word", {
+  opacity: 1,
+  color: "var(--foreground)",
+  stagger: 0.1,
+  scrollTrigger: {
+    trigger: ".paragraph",
+    start: "top 75%",
+    end: "bottom 45%",
+    scrub: true,
+  },
+});`,
+  },
+  {
+    id: "svg-text-path",
+    title: "SVG Text Path",
+    category: "SVG",
+    difficulty: "Medium",
+    description: "Moves text seamlessly along a curved bezier path inside an SVG, creating a winding text ribbon loop.",
+    tags: ["svg", "textPath", "loop"],
+    code: `import gsap from "gsap";
+
+// Animate startOffset of the <textPath> element
+gsap.to("#text-path", {
+  attr: { startOffset: "100%" },
+  duration: 6,
+  ease: "none",
+  repeat: -1,
+});`,
+  },
+  {
+    id: "3d-folding-panel",
+    title: "3D Folding Panel",
+    category: "3D",
+    difficulty: "Hard",
+    description: "Splits a card into vertical segments that fold in 3D perspective space on hover, revealing depth like window blinds.",
+    tags: ["3d", "rotateY", "stagger"],
+    code: `import gsap from "gsap";
+
+const panels = document.querySelectorAll(".panel");
+
+// Parent container has: perspective: 1200px;
+document.querySelector(".wrapper").addEventListener("mouseenter", () => {
+  gsap.to(panels, {
+    rotateY: -35,
+    stagger: 0.05,
+    duration: 0.8,
+    ease: "power2.out",
+  });
+});
+
+document.querySelector(".wrapper").addEventListener("mouseleave", () => {
+  gsap.to(panels, {
+    rotateY: 0,
+    stagger: 0.05,
+    duration: 0.8,
+    ease: "power3.out",
+  });
+});`,
+  },
+  {
+    id: "motionpath-scroll-draw",
+    title: "Scroll Draw Motion Path",
+    category: "MotionPath",
+    difficulty: "Hard",
+    description: "A dot rides along an SVG path while drawing the path behind it dynamically, mapped to the scroll position of the viewport.",
+    tags: ["MotionPathPlugin", "ScrollTrigger", "draw"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+
+const path = document.querySelector(".scroll-path");
+const len = path.getTotalLength();
+gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+
+const tl = gsap.timeline({
+  scrollTrigger: {
+    trigger: ".scroll-section",
+    start: "top 70%",
+    end: "bottom 30%",
+    scrub: true,
+  },
+});
+
+tl.to(path, { strokeDashoffset: 0, ease: "none" })
+  .to(".dot-follower", {
+    motionPath: { path: path, align: path, alignOrigin: [0.5, 0.5] },
+    ease: "none",
+  }, 0);`,
+  },
+  {
+    id: "advanced-magnetic-grid",
+    title: "Magnetic Proximity Grid",
+    category: "Advanced",
+    difficulty: "Hard",
+    description: "A coordinate-grid of crosshairs or points that dynamically rotate and scale to track pointer coordinates based on mathematical distance proximity.",
+    tags: ["mousemove", "proximity", "grid"],
+    code: `import gsap from "gsap";
+
+const items = document.querySelectorAll(".grid-item");
+
+window.addEventListener("pointermove", (e) => {
+  items.forEach((item) => {
+    const r = item.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    // Rotate towards cursor, scale based on proximity (under 180px)
+    const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+    const force = Math.max(0, 1 - dist / 180);
+    
+    gsap.to(item, {
+      rotation: angle,
+      scale: 1 + force * 0.45,
+      duration: 0.3,
+      ease: "power2.out",
+    });
+  });
+});`,
+  },
+  {
+    id: "advanced-marquee-speed",
+    title: "Interactive Speed Marquee",
+    category: "Advanced",
+    difficulty: "Medium",
+    description: "An infinite horizontal sliding ticker text that shifts velocity and reverses direction dynamically in sync with the user's scroll speed.",
+    tags: ["ScrollTrigger", "marquee", "velocity"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const track = document.querySelector(".marquee-track");
+const loop = gsap.to(track, {
+  xPercent: -50,
+  duration: 10,
+  ease: "none",
+  repeat: -1,
+});
+
+ScrollTrigger.create({
+  trigger: document.body,
+  start: "top top",
+  end: "bottom bottom",
+  onUpdate: (self) => {
+    // scale animation speed based on current scroll velocity
+    const speed = gsap.utils.clamp(0.5, 6, Math.abs(self.getVelocity()) * 0.005);
+    gsap.to(loop, {
+      timeScale: speed,
+      duration: 0.4,
+      overwrite: "auto",
+    });
+  },
+});`,
+  },
+  {
+    id: "3d-layered-glass-stack",
+    title: "3D Stack Layer Spread",
+    category: "3D",
+    difficulty: "Hard",
+    description: "Hovering the deck causes layered translucent cards to expand outward along the Z-axis in 3D space, tilting interactively with cursor coordinates.",
+    tags: ["3d", "perspective", "translateZ"],
+    code: `import gsap from "gsap";
+
+const stack = document.querySelector(".glass-stack");
+const layers = document.querySelectorAll(".stack-layer");
+
+stack.addEventListener("mousemove", (e) => {
+  const r = stack.getBoundingClientRect();
+  const rx = ((e.clientY - r.top) / r.height - 0.5) * -25;
+  const ry = ((e.clientX - r.left) / r.width - 0.5) * 25;
+
+  gsap.to(stack, {
+    rotateX: rx,
+    rotateY: ry,
+    duration: 0.4,
+    ease: "power2.out",
+  });
+
+  layers.forEach((layer, i) => {
+    gsap.to(layer, {
+      z: (i + 1) * 35,
+      x: ry * (i + 1) * 0.8,
+      y: -rx * (i + 1) * 0.8,
+      duration: 0.4,
+      ease: "power2.out",
+    });
+  });
+});
+
+stack.addEventListener("mouseleave", () => {
+  gsap.to(stack, { rotateX: 0, rotateY: 0, duration: 0.6, ease: "power3.out" });
+  gsap.to(layers, { z: 0, x: 0, y: 0, duration: 0.6, ease: "power3.out" });
+});`,
+  },
+  {
+    id: "background-floating-orbs",
+    title: "Floating Glass Orbs",
+    category: "Hover",
+    difficulty: "Medium",
+    description: "Large, colorful blur blobs float organically via random sine tweens and drift elastically based on mouse movement coordinates.",
+    tags: ["mousemove", "sine", "parallax"],
+    code: `import gsap from "gsap";
+
+const orbs = document.querySelectorAll(".bg-orb");
+
+// Slow random organic drift
+orbs.forEach((orb) => {
+  gsap.to(orb, {
+    x: "random(-50, 50)",
+    y: "random(-50, 50)",
+    duration: "random(8, 12)",
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut",
+  });
+});
+
+// React subtly to mouse pointer parallax
+window.addEventListener("pointermove", (e) => {
+  const xp = e.clientX / window.innerWidth - 0.5;
+  const yp = e.clientY / window.innerHeight - 0.5;
+  gsap.to(orbs, {
+    xPercent: xp * 40,
+    yPercent: yp * 40,
+    duration: 1.5,
+    stagger: 0.08,
+    ease: "power2.out",
+  });
+});`,
+  },
+  {
+    id: "background-scroll-gradient",
+    title: "Scroll Mesh Gradient",
+    category: "Scroll",
+    difficulty: "Medium",
+    description: "Mesh gradient background colors, angles, and scale animate dynamically in response to page scrolling depth.",
+    tags: ["ScrollTrigger", "background", "scrub"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const bg = document.querySelector(".mesh-gradient-bg");
+
+gsap.to(bg, {
+  background: "linear-gradient(220deg, var(--accent-rose), var(--accent-violet) 50%, var(--accent-emerald))",
+  scale: 1.15,
+  scrollTrigger: {
+    trigger: document.body,
+    start: "top top",
+    end: "bottom bottom",
+    scrub: true,
+  },
+});`,
+  },
+  {
+    id: "background-constellation",
+    title: "Ticker Constellation Web",
+    category: "Advanced",
+    difficulty: "Hard",
+    description: "Particles drift in a canvas and link with webs when close, driven with optimal rendering performance using GSAP's optimized ticker loop.",
+    tags: ["ticker", "canvas", "particles"],
+    code: `import gsap from "gsap";
+
+const canvas = document.querySelector("#constellation");
+const ctx = canvas.getContext("2d");
+const particles = []; // { x, y, vx, vy, r }
+
+// Populate initial nodes
+for (let i = 0; i < 35; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.8,
+    vy: (Math.random() - 0.5) * 0.8,
+    r: Math.random() * 2 + 1,
+  });
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(16,185,129,0.7)";
+  ctx.strokeStyle = "rgba(16,185,129,0.12)";
+  
+  particles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    
+    // Boundary bounce
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Connect close neighbors
+    for (let j = i + 1; j < particles.length; j++) {
+      const p2 = particles[j];
+      const dx = p.x - p2.x;
+      const dy = p.y - p2.y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 45) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+    }
+  });
+}
+
+// Bind canvas frame updates to the GSAP Ticker
+gsap.ticker.add(update);
+
+// Cleanup on destroy
+// gsap.ticker.remove(update);`,
+  },
+  {
+    id: "hover-spark-burst",
+    title: "Spark Burst Button",
+    category: "Hover",
+    difficulty: "Medium",
+    description: "Clicking the button spawns a burst of gravity-defying vector particles shooting outward from mouse coordinates, fading and scaling to zero.",
+    tags: ["click", "particles", "physics"],
+    code: `import gsap from "gsap";
+
+const btn = document.querySelector(".spark-btn");
+
+btn.addEventListener("click", (e) => {
+  const r = btn.getBoundingClientRect();
+  const px = e.clientX - r.left;
+  const py = e.clientY - r.top;
+
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElement("div");
+    spark.className = "spark-particle";
+    btn.appendChild(spark);
+
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 30 + Math.random() * 50;
+
+    gsap.set(spark, {
+      x: px,
+      y: py,
+      scale: Math.random() * 0.7 + 0.3,
+      backgroundColor: \`hsl(\${Math.random() * 360}, 85%, 65%)\`,
+    });
+
+    gsap.to(spark, {
+      x: px + Math.cos(angle) * dist,
+      y: py + Math.sin(angle) * dist + 20, // gravity drop
+      opacity: 0,
+      scale: 0,
+      duration: 0.6 + Math.random() * 0.4,
+      ease: "power2.out",
+      onComplete: () => spark.remove(),
+    });
+  }
+});`,
+  },
+  {
+    id: "svg-morph-button",
+    title: "Liquid Morph Button",
+    category: "SVG",
+    difficulty: "Medium",
+    description: "A button whose SVG background path pulses organically and morphs smoothly into a capsule shape on hover, bouncing elastically.",
+    tags: ["MorphSVGPlugin", "hover", "elastic"],
+    code: `import gsap from "gsap";
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+gsap.registerPlugin(MorphSVGPlugin);
+
+const btn = document.querySelector(".morph-btn");
+const path = btn.querySelector(".morph-path");
+
+// Morph background shape to capsule on hover
+btn.addEventListener("mouseenter", () => {
+  gsap.to(path, {
+    morphSVG: "#capsule-shape",
+    duration: 0.8,
+    ease: "elastic.out(1, 0.65)",
+  });
+});
+
+btn.addEventListener("mouseleave", () => {
+  gsap.to(path, {
+    morphSVG: "#blob-shape",
+    duration: 0.8,
+    ease: "elastic.out(1, 0.65)",
+  });
+});`,
+  },
+  {
+    id: "scroll-line-connect",
+    title: "Scroll Connecting Path",
+    category: "Scroll",
+    difficulty: "Hard",
+    description: "A vertical trace line draws itself downward to link content nodes as you scroll, highlighting each node sequentially.",
+    tags: ["ScrollTrigger", "scrub", "timeline"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const tl = gsap.timeline({
+  scrollTrigger: {
+    trigger: ".timeline-section",
+    start: "top 60%",
+    end: "bottom 40%",
+    scrub: true,
+  },
+});
+
+// Draw connecting line downward
+tl.to(".connect-line", { scaleY: 1, ease: "none" })
+  // Highlight node bubbles sequentially
+  .to(".connect-node-1", { backgroundColor: "var(--accent-emerald)", scale: 1.25, duration: 0.2 }, 0.2)
+  .to(".connect-node-2", { backgroundColor: "var(--accent-emerald)", scale: 1.25, duration: 0.2 }, 0.5)
+  .to(".connect-node-3", { backgroundColor: "var(--accent-emerald)", scale: 1.25, duration: 0.2 }, 0.8);`,
+  },
+  {
+    id: "svg-water-displacement",
+    title: "SVG Water Ripple",
+    category: "SVG",
+    difficulty: "Hard",
+    description: "An SVG turbulence and displacement filter creates organic, refractive liquid water ripples across a card surface, reacting dynamically to cursor move splashes.",
+    tags: ["feTurbulence", "feDisplacementMap", "svg-filter"],
+    code: `import gsap from "gsap";
+
+const card = document.querySelector(".water-card");
+const turb = document.querySelector("#water-turbulence");
+const map = document.querySelector("#water-map");
+
+// Infinite slow background wave movement
+const tl = gsap.timeline({ repeat: -1, yoyo: true });
+tl.to(turb, {
+  attr: { baseFrequency: "0.02 0.07" },
+  duration: 6,
+  ease: "sine.inOut",
+}).to(turb, {
+  attr: { baseFrequency: "0.07 0.02" },
+  duration: 6,
+  ease: "sine.inOut",
+});
+
+// Interactive ripple splash on mouse move
+card.addEventListener("pointermove", () => {
+  gsap.to(map, {
+    attr: { scale: 35 },
+    duration: 0.2,
+    ease: "power2.out",
+    onComplete: () => {
+      gsap.to(map, {
+        attr: { scale: 12 },
+        duration: 0.8,
+        ease: "power3.out",
+      });
+    },
+  });
+});`,
+  },
+  {
+    id: "webgl-particle-globe",
+    title: "Particle Globe",
+    category: "WebGL",
+    difficulty: "Hard",
+    description: "A 3D particle sphere rotating in WebGL space. Hovering speeds up rotation and warps particles magnetically. Clicking releases a radial wave ripple.",
+    tags: ["three.js", "particles", "hover", "click", "webgl"],
+    code: `import gsap from "gsap";
+import * as THREE from "three";
+
+// Infinite slow base rotation
+gsap.to(points.rotation, {
+  y: "+=6.28",
+  repeat: -1,
+  duration: 40,
+  ease: "none"
+});
+
+// Interactive hover acceleration & warp
+const hoverTl = gsap.to(motionObj, {
+  warpStrength: 0.45,
+  rotationSpeed: 0.6,
+  duration: 0.5,
+  paused: true,
+  ease: "power2.out",
+});
+
+// Click radial wave ripple
+gsap.fromTo(motionObj,
+  { rippleRadius: 0.0, rippleStrength: 0.8 },
+  {
+    rippleRadius: 4.5,
+    rippleStrength: 0.0,
+    duration: 1.2,
+    ease: "power2.out",
+  }
+);`,
+  },
+  {
+    id: "webgl-camera-path",
+    title: "Spline Flight",
+    category: "WebGL",
+    difficulty: "Hard",
+    description: "A camera flies along an S-shaped spline path in WebGL space. The flight progress maps directly to page scroll using ScrollTrigger.",
+    tags: ["three.js", "scrolltrigger", "camera-path", "webgl"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import * as THREE from "three";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const animObj = { progress: 0 };
+
+ScrollTrigger.create({
+  trigger: ".webgl-container",
+  start: "top bottom",
+  end: "bottom top",
+  scrub: 1.5,
+  animation: gsap.to(animObj, {
+    progress: 1,
+    ease: "none",
+  }),
+  onUpdate: (self) => {
+    const p = self.progress;
+    // Position camera along 3D CatmullRom spline curve
+    const pos = curve.getPointAt(p);
+    camera.position.copy(pos);
+
+    // Look slightly ahead on the curve to simulate active steering
+    const lookTarget = curve.getPointAt(Math.min(p + 0.08, 1));
+    camera.lookAt(lookTarget);
+  }
+});`,
+  },
+  {
+    id: "webgl-shader-displacement",
+    title: "Liquid Mesh Plane",
+    category: "WebGL",
+    difficulty: "Medium",
+    description: "A plane mesh deforms to create waves under the cursor, using GSAP to animate wave amplitude, speed, and proximity strength.",
+    tags: ["three.js", "displacement", "hover", "mesh", "webgl"],
+    code: `import gsap from "gsap";
+import * as THREE from "three";
+
+// Hover changes base wave amplitude and triggers mouse proximity distortion
+const animObj = {
+  amplitude: 0.08,
+  frequency: 3.5,
+  speed: 1.2,
+  mouseStrength: 0.0,
+};
+
+const hoverTl = gsap.to(animObj, {
+  amplitude: 0.22,
+  frequency: 6.0,
+  speed: 3.0,
+  mouseStrength: 0.6,
+  duration: 0.6,
+  paused: true,
+  ease: "power2.out",
+});`,
+  },
+  {
+    id: "webgl-geometry-explode",
+    title: "Geometry Explode",
+    category: "WebGL",
+    difficulty: "Hard",
+    description: "Scroll trigger deforms a 3D wireframe mesh, pushing its vertices outward along normal coordinates.",
+    tags: ["three.js", "scrolltrigger", "vertices", "explode", "webgl"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import * as THREE from "three";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const animObj = { explode: 0.0 };
+
+ScrollTrigger.create({
+  trigger: ".webgl-container",
+  start: "top bottom",
+  end: "bottom top",
+  scrub: 1.2,
+  animation: gsap.fromTo(animObj,
+    { explode: 0.0 },
+    { explode: 1.5, ease: "none" }
+  ),
+  onUpdate: (self) => {
+    const explodeStrength = animObj.explode;
+    const posArray = geometry.attributes.position.array;
+    
+    for (let i = 0; i < count; i++) {
+      const nx = normals[i * 3];
+      const ny = normals[i * 3 + 1];
+      const nz = normals[i * 3 + 2];
+
+      posArray[i * 3] = originalPositions[i * 3] + nx * explodeStrength;
+      posArray[i * 3 + 1] = originalPositions[i * 3 + 1] + ny * explodeStrength;
+      posArray[i * 3 + 2] = originalPositions[i * 3 + 2] + nz * explodeStrength;
+    }
+    geometry.attributes.position.needsUpdate = true;
+  }
+});`,
+  },
+  {
+    id: "webgl-liquid-sphere",
+    title: "Liquid Sphere",
+    category: "WebGL",
+    difficulty: "Medium",
+    description: "A sphere mesh mutates into a spiked fluid blob on hover, and performs an elastic spring jiggle when clicked.",
+    tags: ["three.js", "elastic", "hover", "click", "morph", "webgl"],
+    code: `import gsap from "gsap";
+import * as THREE from "three";
+
+// Morph standard sphere to liquid spikes on hover, and elastic jiggle on click
+const animObj = {
+  amplitude: 0.0,
+  frequency: 2.0,
+  speed: 1.0,
+};
+
+const hoverTl = gsap.to(animObj, {
+  amplitude: 0.22,
+  frequency: 5.0,
+  speed: 2.5,
+  duration: 0.5,
+  paused: true,
+  ease: "power2.out",
+});
+
+// Click elastic bounce deforming shape coordinates
+const clickHandler = () => {
+  gsap.fromTo(animObj,
+    { amplitude: 0.45, frequency: 9.0 },
+    {
+      amplitude: 0.22,
+      frequency: 5.0,
+      duration: 1.0,
+      ease: "elastic.out(1, 0.3)",
+    }
+  );
+};`,
+  },
 ];
+
+
+
+

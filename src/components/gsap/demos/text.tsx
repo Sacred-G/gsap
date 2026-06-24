@@ -177,3 +177,42 @@ export function TextPluginTypewriterDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+export function TextBlurStaggerDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.fromTo(
+      root.querySelectorAll(".blur-char"),
+      {
+        opacity: 0,
+        filter: "blur(12px)",
+        y: 20,
+      },
+      {
+        opacity: 1,
+        filter: "blur(0px)",
+        y: 0,
+        duration: 1,
+        ease: "power3.out",
+        stagger: 0.04,
+      }
+    )
+  })
+
+  const word = "FOCUS"
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <div className="flex">
+        {word.split("").map((c, i) => (
+          <span
+            key={i}
+            className="blur-char text-6xl font-black tracking-tight text-gradient sm:text-7xl"
+            style={{ display: "inline-block" }}
+          >
+            {c}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+

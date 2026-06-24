@@ -9,19 +9,22 @@ import {
   TextGradientSlideDemo,
   TextMaskRevealDemo,
   TextPluginTypewriterDemo,
+  TextBlurStaggerDemo,
 } from "./text"
-import { HoverMagneticDemo, HoverTilt3dDemo, HoverScaleGlowDemo } from "./hover"
+import { HoverMagneticDemo, HoverTilt3dDemo, HoverScaleGlowDemo, HoverSpotlightCardDemo, HoverSparkBurstDemo } from "./hover"
 import {
   ScrollFadeUpDemo,
   ScrollParallaxDemo,
   ScrollCounterDemo,
   ScrollHorizontalDemo,
   ClipPathRevealDemo,
+  ScrollTextHighlightDemo,
+  ScrollLineConnectDemo,
 } from "./scroll"
 import { TimelineHeroDemo, TimelineLoaderDemo, EntranceElasticBounceDemo } from "./timeline"
-import { SvgPathDrawDemo, SvgOrbitDemo, SvgBlobMorphDemo } from "./svg"
-import { ThreeDFlipCardDemo, ThreeDCubeRotateDemo, ThreeDLayeredHoverDemo } from "./threed"
-import { MotionPathFlightDemo, MotionPathTrailDemo } from "./motionpath"
+import { SvgPathDrawDemo, SvgOrbitDemo, SvgBlobMorphDemo, SvgTextPathDemo, SvgMorphButtonDemo, SvgWaterDisplacementDemo } from "./svg"
+import { ThreeDFlipCardDemo, ThreeDCubeRotateDemo, ThreeDLayeredHoverDemo, ThreeDFoldingPanelDemo, ThreeDLayeredGlassStackDemo } from "./threed"
+import { MotionPathFlightDemo, MotionPathTrailDemo, MotionPathScrollDrawDemo } from "./motionpath"
 import {
   TextScrambleDemo,
   HoverSwipeRevealDemo,
@@ -50,7 +53,21 @@ import {
   DraggableSnapCarouselDemo,
   CustomWiggleShakeDemo,
   ScrollSmootherParallaxDemo,
+  AdvancedMagneticGridDemo,
+  AdvancedMarqueeSpeedDemo,
 } from "./advanced"
+import {
+  BackgroundFloatingOrbsDemo,
+  BackgroundScrollGradientDemo,
+  BackgroundConstellationDemo,
+} from "./background"
+import {
+  WebGLParticleGlobeDemo,
+  WebGLCameraPathDemo,
+  WebGLShaderDisplacementDemo,
+  WebGLGeometryExplodeDemo,
+  WebGLLiquidSphereDemo,
+} from "./webgl"
 
 export type DemoComponent = ComponentType<DemoProps>
 
@@ -105,4 +122,25 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "textplugin-typewriter": TextPluginTypewriterDemo,
   "customwiggle-shake": CustomWiggleShakeDemo,
   "scrollsmoother-parallax": ScrollSmootherParallaxDemo,
+  "text-blur-stagger": TextBlurStaggerDemo,
+  "hover-spotlight-card": HoverSpotlightCardDemo,
+  "scroll-text-highlight": ScrollTextHighlightDemo,
+  "svg-text-path": SvgTextPathDemo,
+  "3d-folding-panel": ThreeDFoldingPanelDemo,
+  "motionpath-scroll-draw": MotionPathScrollDrawDemo,
+  "advanced-magnetic-grid": AdvancedMagneticGridDemo,
+  "advanced-marquee-speed": AdvancedMarqueeSpeedDemo,
+  "3d-layered-glass-stack": ThreeDLayeredGlassStackDemo,
+  "background-floating-orbs": BackgroundFloatingOrbsDemo,
+  "background-scroll-gradient": BackgroundScrollGradientDemo,
+  "background-constellation": BackgroundConstellationDemo,
+  "hover-spark-burst": HoverSparkBurstDemo,
+  "svg-morph-button": SvgMorphButtonDemo,
+  "scroll-line-connect": ScrollLineConnectDemo,
+  "svg-water-displacement": SvgWaterDisplacementDemo,
+  "webgl-particle-globe": WebGLParticleGlobeDemo,
+  "webgl-camera-path": WebGLCameraPathDemo,
+  "webgl-shader-displacement": WebGLShaderDisplacementDemo,
+  "webgl-geometry-explode": WebGLGeometryExplodeDemo,
+  "webgl-liquid-sphere": WebGLLiquidSphereDemo,
 }

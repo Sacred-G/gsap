@@ -155,3 +155,93 @@ export function ClipPathRevealDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+export function ScrollTextHighlightDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const words = root.querySelectorAll(".hl-word")
+    gsap.fromTo(
+      words,
+      {
+        opacity: 0.25,
+        color: "var(--muted-foreground)",
+      },
+      {
+        opacity: 1,
+        color: "var(--foreground)",
+        stagger: 0.1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "top 75%",
+          end: "bottom 35%",
+          scrub: true,
+        },
+      }
+    )
+  })
+
+  const text = "Scroll reveals words dynamically as you read down."
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh px-6 text-center">
+      <p className="max-w-[220px] text-lg font-bold leading-snug">
+        {text.split(" ").map((w, i) => (
+          <span key={i} className="hl-word inline-block mr-1">
+            {w}
+          </span>
+        ))}
+      </p>
+    </div>
+  )
+}
+
+export function ScrollLineConnectDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const line = root.querySelector(".connect-line") as HTMLElement
+    const node1 = root.querySelector(".node-1") as HTMLElement
+    const node2 = root.querySelector(".node-2") as HTMLElement
+    const node3 = root.querySelector(".node-3") as HTMLElement
+
+    // Reset styles
+    gsap.set(line, { scaleY: 0 })
+    gsap.set([node1, node2, node3], { backgroundColor: "var(--muted)", scale: 1 })
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: root,
+        start: "top 70%",
+        end: "bottom 30%",
+        scrub: true,
+      },
+    })
+
+    tl.to(line, { scaleY: 1, ease: "none" })
+      .to(node1, { backgroundColor: "var(--accent-emerald)", scale: 1.22, duration: 0.15 }, 0.18)
+      .to(node2, { backgroundColor: "var(--accent-emerald)", scale: 1.22, duration: 0.15 }, 0.5)
+      .to(node3, { backgroundColor: "var(--accent-emerald)", scale: 1.22, duration: 0.15 }, 0.82)
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh px-6 py-4">
+      <div className="relative flex flex-col justify-between h-[120px] w-5">
+        {/* Track Line */}
+        <div className="absolute left-1/2 top-0 h-full w-[3px] -translate-x-1/2 bg-muted/40" />
+        
+        {/* Animated Fill Line */}
+        <div className="connect-line absolute left-1/2 top-0 h-full w-[3px] -translate-x-1/2 origin-top bg-[var(--accent-emerald)]" style={{ transform: "scaleY(0)" }} />
+
+        {/* Nodes */}
+        <div className="node-1 relative z-10 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-muted text-[10px] font-bold text-[oklch(0.16_0.012_260)] shadow-md">
+          1
+        </div>
+        <div className="node-2 relative z-10 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-muted text-[10px] font-bold text-[oklch(0.16_0.012_260)] shadow-md">
+          2
+        </div>
+        <div className="node-3 relative z-10 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-muted text-[10px] font-bold text-[oklch(0.16_0.012_260)] shadow-md">
+          3
+        </div>
+      </div>
+    </div>
+  )
+}
+
+

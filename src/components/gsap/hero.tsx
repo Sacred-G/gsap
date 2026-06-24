@@ -1,14 +1,15 @@
 'use client'
 
 import { useEffect, useRef } from "react"
+import Link from "next/link"
 import gsap from "gsap"
 import { Sparkles, ArrowDown, Copy, Zap } from "lucide-react"
 
 const STATS = [
-  { value: "50", label: "Effects" },
-  { value: "8", label: "Categories" },
-  { value: "100%", label: "Copy-paste" },
-  { value: "Free", label: "All plugins" },
+  { value: "60+", label: "Components" },
+  { value: "10", label: "Categories" },
+  { value: "Monaco", label: "Live Playground" },
+  { value: "Labs", label: "Easing & Physics" },
 ]
 
 export function Hero() {
@@ -60,21 +61,21 @@ export function Hero() {
           copy the exact snippet that powers it.
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
           <a
             href="#library"
-            className="h-cta group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-transform hover:scale-[1.03]"
+            className="h-cta group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-all hover:scale-[1.03] hover:shadow-[0_4px_20px_rgba(255,255,255,0.08)]"
           >
-            <Zap className="h-4 w-4" />
-            Explore the library
+            <Zap className="h-4 w-4 fill-current" />
+            Explore Components
           </a>
-          <a
-            href="#library"
-            className="h-cta inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-6 py-3 text-sm font-semibold text-foreground backdrop-blur-sm transition-colors hover:bg-muted"
+          <Link
+            href="/playground"
+            className="h-cta inline-flex items-center gap-2 rounded-full border border-[var(--accent-cyan)]/30 bg-[var(--accent-cyan)]/10 px-6 py-3 text-sm font-bold text-[var(--accent-cyan)] hover:text-cyan-300 backdrop-blur-sm transition-all hover:scale-[1.03] hover:bg-[var(--accent-cyan)]/25 shadow-[0_0_20px_rgba(6,182,212,0.12)]"
           >
-            <Copy className="h-4 w-4" />
-            Browse 23 effects
-          </a>
+            <Sparkles className="h-4 w-4" />
+            Try Live Playground
+          </Link>
         </div>
 
         {/* Stats */}
@@ -118,11 +119,13 @@ const MARQUEE_ITEMS = [
   "ScrollTrigger",
   "Timelines",
   "MotionPathPlugin",
-  "Stagger",
-  "Elastic & Bounce",
+  "Stagger & Easing",
+  "Interactive Monaco Playground",
   "SVG Path Drawing",
-  "3D Transforms",
-  "Magnetic Hover",
-  "Parallax",
-  "Text Splitting",
+  "3D CSS Snake",
+  "Parallax Scroll",
+  "Framer Motion Transitions",
+  "3D Carousel Ring",
+  "Cubic Bezier Easing",
+  "Spring Physics Simulation",
 ]

@@ -88,3 +88,69 @@ export function MotionPathTrailDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+export function MotionPathScrollDrawDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const path = root.querySelector("#scrollDrawPath") as SVGPathElement
+    const follower = root.querySelector(".scroll-follower") as HTMLElement
+    const len = path.getTotalLength()
+
+    // Initialize stroke settings
+    gsap.set(path, { strokeDasharray: len, strokeDashoffset: len })
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: root,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+      },
+    })
+
+    tl.to(path, { strokeDashoffset: 0, ease: "none" })
+      .to(
+        follower,
+        {
+          motionPath: {
+            path: path,
+            align: path,
+            alignOrigin: [0.5, 0.5],
+          },
+          ease: "none",
+        },
+        0
+      )
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-grid px-6">
+      <svg viewBox="0 0 320 180" className="h-full w-full max-w-[340px]">
+        {/* Faint guide line */}
+        <path
+          d="M20,130 C80,30 140,150 200,90 S280,30 300,100"
+          fill="none"
+          stroke="var(--border)"
+          strokeWidth="2"
+          opacity="0.3"
+        />
+        {/* Draw path */}
+        <path
+          id="scrollDrawPath"
+          d="M20,130 C80,30 140,150 200,90 S280,30 300,100"
+          fill="none"
+          stroke="var(--accent-violet)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        {/* Follower Dot */}
+        <circle
+          className="scroll-follower"
+          r="7"
+          fill="var(--accent-amber)"
+          style={{ filter: "drop-shadow(0 0 8px rgba(245,158,11,0.95))" }}
+        />
+      </svg>
+    </div>
+  )
+}
+

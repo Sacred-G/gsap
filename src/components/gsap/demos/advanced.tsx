@@ -366,12 +366,12 @@ export function MorphSvgShapeDemo({ trigger }: DemoProps) {
     const star = root.querySelector("#target-star") as SVGPathElement
 
     // Reset to star shape on each replay
-    gsap.set(shape, { morphSVG: star.getAttribute("d") })
+    gsap.set(shape, { morphSVG: star.getAttribute("d")! })
 
     const tl = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: "power2.inOut", duration: 1.3 } })
-    tl.to(shape, { morphSVG: heart.getAttribute("d") })
-      .to(shape, { morphSVG: blob.getAttribute("d") })
-      .to(shape, { morphSVG: star.getAttribute("d") })
+    tl.to(shape, { morphSVG: heart.getAttribute("d")! })
+      .to(shape, { morphSVG: blob.getAttribute("d")! })
+      .to(shape, { morphSVG: star.getAttribute("d")! })
   })
 
   return (
@@ -1011,3 +1011,155 @@ export function ScrollSmootherParallaxDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+/* ------------------------------------------------------------------ */
+/* 19. Magnetic Proximity Grid                                        */
+/* ------------------------------------------------------------------ */
+export function AdvancedMagneticGridDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    // Reveal animation
+    gsap.fromTo(
+      root.querySelectorAll(".grid-item"),
+      { scale: 0, opacity: 0 },
+      { scale: 1, opacity: 0.6, duration: 0.5, stagger: { grid: [4, 6], each: 0.02 }, ease: "back.out(1.5)" }
+    )
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const items = root.querySelectorAll(".grid-item")
+
+    const onMove = (e: PointerEvent) => {
+      const rect = root.getBoundingClientRect()
+      const mx = e.clientX - rect.left
+      const my = e.clientY - rect.top
+
+      items.forEach((item) => {
+        const itemRect = item.getBoundingClientRect()
+        const cx = itemRect.left - rect.left + itemRect.width / 2
+        const cy = itemRect.top - rect.top + itemRect.height / 2
+        const dx = mx - cx
+        const dy = my - cy
+        const dist = Math.sqrt(dx * dx + dy * dy)
+
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI)
+        const force = Math.max(0, 1 - dist / 110)
+
+        gsap.to(item, {
+          rotation: angle,
+          scale: 1 + force * 0.65,
+          opacity: 0.4 + force * 0.6,
+          duration: 0.25,
+          ease: "power2.out",
+        })
+      })
+    }
+
+    const onLeave = () => {
+      gsap.to(items, {
+        rotation: 0,
+        scale: 1,
+        opacity: 0.6,
+        duration: 0.4,
+        ease: "power3.out",
+      })
+    }
+
+    root.addEventListener("pointermove", onMove)
+    root.addEventListener("pointerleave", onLeave)
+    return () => {
+      root.removeEventListener("pointermove", onMove)
+      root.removeEventListener("pointerleave", onLeave)
+    }
+  }, [])
+
+  const dots = Array.from({ length: 24 })
+
+  return (
+    <div ref={scope} className="relative h-full w-full overflow-hidden bg-grid cursor-crosshair flex items-center justify-center p-6">
+      <div className="grid grid-cols-6 gap-3.5">
+        {dots.map((_, i) => (
+          <div
+            key={i}
+            className="grid-item flex h-5 w-5 items-center justify-center rounded-md font-mono text-[9px] font-black text-muted-foreground opacity-60"
+            style={{ willChange: "transform" }}
+          >
+            →
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 20. Scroll-Speed Interactive Marquee                               */
+/* ------------------------------------------------------------------ */
+export function AdvancedMarqueeSpeedDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const track = root.querySelector(".mq-track") as HTMLElement
+    track.querySelectorAll(".mq-item[data-clone]").forEach((c) => c.remove())
+    const originals = gsap.utils.toArray<HTMLElement>(".mq-item[data-original]")
+    
+    originals.forEach((item) => {
+      const clone = item.cloneNode(true) as HTMLElement
+      clone.setAttribute("data-clone", "")
+      clone.removeAttribute("data-original")
+      track.appendChild(clone)
+    })
+
+    const totalWidth = track.scrollWidth / 2
+    const loop = gsap.to(track, {
+      x: -totalWidth,
+      duration: 12,
+      ease: "none",
+      repeat: -1,
+      modifiers: {
+        x: gsap.utils.unitize((x) => gsap.utils.wrap(0, -totalWidth, parseFloat(x))),
+      },
+    })
+
+    const scrollTriggerInstance = ScrollTrigger.create({
+      trigger: document.body,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (self) => {
+        const velocity = self.getVelocity()
+        const dirMultiplier = velocity >= 0 ? 1 : -1
+        const speed = gsap.utils.clamp(0.5, 7, 0.5 + Math.abs(velocity) * 0.004)
+        gsap.to(loop, {
+          timeScale: speed * dirMultiplier,
+          duration: 0.35,
+          overwrite: "auto",
+        })
+      },
+    })
+
+    return () => {
+      scrollTriggerInstance.kill()
+      loop.kill()
+    }
+  })
+
+  const words = ["SCROLL SPEED", "FAST", "SLOW", "GSAP TICKER", "VELOCITY"]
+  return (
+    <div ref={scope} className="flex h-full w-full flex-col justify-center overflow-hidden bg-mesh gap-2">
+      <div className="mq-track flex gap-4 px-4 py-1.5" style={{ willChange: "transform" }}>
+        {words.map((w, i) => (
+          <div
+            key={i}
+            data-original
+            className="mq-item flex shrink-0 items-center rounded-full border border-[var(--accent-amber)]/45 bg-card/65 px-4 py-1 text-[11px] font-black uppercase tracking-wider text-[var(--accent-amber)] shadow-md"
+          >
+            {w}
+          </div>
+        ))}
+      </div>
+      <div className="pointer-events-none text-center text-[9px] font-medium uppercase tracking-widest text-muted-foreground">
+        scroll the page to change speed/direction
+      </div>
+    </div>
+  )
+}
+

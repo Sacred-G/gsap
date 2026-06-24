@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from "react"
-import { RotateCw, Code2, Code as CodeIcon, Maximize2 } from "lucide-react"
+import { RotateCw, Code2, Code as CodeIcon, Maximize2, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Effect } from "@/lib/effects"
+import { usePromptCart } from "@/hooks/use-prompt-cart"
 import { CATEGORY_ACCENT } from "@/lib/effects"
 import { DEMO_MAP } from "./demos"
 import { CodeBlock } from "./code-block"
@@ -52,6 +53,25 @@ interface EffectCardProps {
 export function EffectCard({ effect, onOpen }: EffectCardProps) {
   const [trigger, setTrigger] = useState(0)
   const [codeOpen, setCodeOpen] = useState(false)
+  const { addItem, removeItem, hasItem } = usePromptCart()
+  
+  const isInCart = hasItem(effect.id)
+  
+  const toggleCart = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (isInCart) {
+      removeItem(effect.id)
+    } else {
+      addItem({
+        id: effect.id,
+        title: effect.title,
+        category: effect.category,
+        description: effect.description,
+        code: effect.code,
+        source: "gsap"
+      })
+    }
+  }
 
   const Demo = DEMO_MAP[effect.id]
   const accent = CATEGORY_ACCENT[effect.category]
@@ -188,6 +208,19 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
           >
             {codeOpen ? <Code2 className="h-3.5 w-3.5" /> : <CodeIcon className="h-3.5 w-3.5" />}
             {codeOpen ? "Hide code" : "View code"}
+          </button>
+          <button
+            type="button"
+            onClick={toggleCart}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200",
+              isInCart
+                ? "bg-cyan-950/80 text-cyan-400 border border-cyan-800/40 hover:bg-cyan-900/50"
+                : "bg-secondary text-secondary-foreground hover:bg-secondary/70"
+            )}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            {isInCart ? "In Prompt" : "Add Prompt"}
           </button>
           {onOpen && (
             <button

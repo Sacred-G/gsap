@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Search, Github, Zap, X, Star, ArrowUpDown, Shuffle, Download, Upload } from "lucide-react"
+import Link from "next/link"
+import { Search, Github, Zap, X, Star, ArrowUpDown, Shuffle, Download, Upload, Sparkles } from "lucide-react"
 import { Hero } from "@/components/gsap/hero"
+import { FeaturedSections } from "@/components/gsap/featured-sections"
 import { EffectCard } from "@/components/gsap/effect-card"
 import { ThemeToggle } from "@/components/gsap/theme-toggle"
 import { EffectDetailModal } from "@/components/gsap/effect-detail-modal"
@@ -240,6 +242,29 @@ export default function Home() {
             <a href="#about" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               About
             </a>
+            <Link href="/motion" className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--accent-rose)] transition-colors hover:bg-muted hover:text-[var(--accent-rose)]">
+              React Primitives
+            </Link>
+            <Link href="/easing" className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--accent-amber)] transition-colors hover:bg-muted hover:text-[var(--accent-amber)]">
+              Easing Lab
+            </Link>
+            <Link href="/css" className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--accent-violet)] transition-colors hover:bg-muted hover:text-[var(--accent-violet)]">
+              CSS Effects
+            </Link>
+            <Link href="/showcase" className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--accent-emerald)] transition-colors hover:bg-muted hover:text-[var(--accent-emerald)]">
+              Showcase
+            </Link>
+            <Link href="/playground" className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--accent-cyan)] transition-colors hover:bg-muted hover:text-[var(--accent-cyan)] flex items-center gap-1">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-450 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+              </span>
+              Playground
+            </Link>
+            <Link href="/chat" className="rounded-lg px-3 py-2 text-sm font-semibold text-cyan-400 transition-colors hover:bg-muted hover:text-cyan-300 flex items-center gap-1">
+              <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+              AI Copilot
+            </Link>
           </nav>
           <div className="flex items-center gap-2">
             <Button
@@ -276,6 +301,9 @@ export default function Home() {
 
       <main id="top" className="flex-1">
         <Hero />
+
+        {/* Explorer Directory Grid */}
+        <FeaturedSections />
 
         {/* Full-bleed pinned horizontal showcase */}
         <PinnedShowcase />
@@ -577,6 +605,12 @@ gsap.from(".fade-up", {
                 <a href="#library" className="text-muted-foreground transition-colors hover:text-foreground">Library</a>
                 <a href="#categories" className="text-muted-foreground transition-colors hover:text-foreground">Categories</a>
                 <a href="#about" className="text-muted-foreground transition-colors hover:text-foreground">How it works</a>
+                <Link href="/showcase" className="font-semibold text-[var(--accent-emerald)] transition-colors hover:text-[var(--accent-emerald)]">
+                  Showcase Lab
+                </Link>
+                <Link href="/playground" className="font-semibold text-[var(--accent-cyan)] transition-colors hover:text-[var(--accent-cyan)]">
+                  Playground
+                </Link>
                 <a href="https://gsap.com/docs/" target="_blank" rel="noreferrer" className="text-muted-foreground transition-colors hover:text-foreground">
                   GSAP Docs ↗
                 </a>
