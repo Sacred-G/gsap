@@ -4,8 +4,12 @@ import { useEffect, useRef } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { ArrowRight } from "lucide-react"
+import { EFFECTS, CATEGORIES } from "@/lib/effects"
 
 gsap.registerPlugin(ScrollTrigger)
+
+const EFFECT_COUNT = EFFECTS.length
+const CATEGORY_COUNT = CATEGORIES.filter((c) => c.id !== "All").length
 
 const PANELS = [
   {
@@ -157,10 +161,10 @@ export function PinnedShowcase() {
         <div className="p-panel flex h-full w-screen shrink-0 items-center justify-center px-6">
           <div className="max-w-lg text-center">
             <div className="p-intro-anim text-6xl font-black tracking-tight text-gradient sm:text-8xl">
-              50
+              {EFFECT_COUNT}
             </div>
             <p className="p-intro-anim mt-3 text-base text-muted-foreground sm:text-lg">
-              hand-crafted effects across 8 categories — from basic tweens to
+              hand-crafted effects across {CATEGORY_COUNT} categories — from basic tweens to
               SplitText, Flip, MorphSVG, DrawSVG and Draggable.
             </p>
           </div>

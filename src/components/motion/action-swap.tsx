@@ -168,6 +168,7 @@ export function ActionSwapText({
   useLayoutEffect(() => {
     const nextWidth = measureRef.current?.offsetWidth;
     if (!nextWidth) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setWidth((currentWidth) => (currentWidth === nextWidth ? currentWidth : nextWidth));
   });
 

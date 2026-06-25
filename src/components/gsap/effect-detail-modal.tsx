@@ -8,7 +8,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { RotateCw, Maximize2, Share2, Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react"
+import { RotateCw, Maximize2, Share2, Check, ChevronLeft, ChevronRight, Sparkles, Wand2 } from "lucide-react"
+import Link from "next/link"
 import type { Effect } from "@/lib/effects"
 import { usePromptCart } from "@/hooks/use-prompt-cart"
 import { CATEGORY_ACCENT } from "@/lib/effects"
@@ -128,6 +129,9 @@ export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasP
   const accent = CATEGORY_ACCENT[effect.category]
   const level = DIFFICULTY_LEVEL[effect.difficulty]
 
+  const remixPrompt = `Remix the "${effect.title}" GSAP effect (${effect.category} category). Here is the original implementation:\n\n\`\`\`javascript\n${effect.code}\n\`\`\`\n\nImprove it: make the visuals more premium, the motion more polished, and the code production-ready. Keep it as a self-contained React component using GSAP.`
+  const remixHref = `/chat?mode=artifact&prompt=${encodeURIComponent(remixPrompt)}&autoSend=true`
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="scrollbar-thin max-h-[92vh] max-w-3xl overflow-y-auto border-border bg-card p-0 sm:rounded-3xl">
@@ -177,6 +181,14 @@ export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasP
                 </>
               )}
             </button>
+            <Link
+              href={remixHref}
+              title="Remix this effect in the AI Copilot"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-cyan)]/40 bg-[var(--accent-cyan)]/15 px-3 py-1.5 text-xs font-bold text-[var(--accent-cyan)] backdrop-blur-sm transition-all hover:scale-105 hover:bg-[var(--accent-cyan)]/25"
+            >
+              <Wand2 className="h-3.5 w-3.5" />
+              Remix
+            </Link>
           </div>
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2">
             <span

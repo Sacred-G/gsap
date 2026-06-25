@@ -169,6 +169,7 @@ function useLabelWidths(items: ExpandableTabsItem[]) {
   }, [items]);
 
   useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     measure();
   }, [measure]);
 

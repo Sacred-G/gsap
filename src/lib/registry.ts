@@ -503,6 +503,13 @@ export const registry: CategoryEntry[] = [
         file: "components/motion/hybrid/three-d-snake.tsx",
         badge: "new",
       },
+      {
+        slug: "particle-sphere",
+        name: "Interactive Particle Sphere",
+        description: "Rotating, floating 3D particle sphere reacting to mouse coordinates with a custom configuration overlay panel.",
+        file: "components/motion/hybrid/particle-sphere.tsx",
+        badge: "new",
+      },
     ],
   },
 ];

@@ -22,9 +22,12 @@ function Scramble({ text }: { text: string }) {
   const reduce = useReducedMotion();
   const [display, setDisplay] = useState(text);
 
+  if (reduce && display !== text) {
+    setDisplay(text);
+  }
+
   useEffect(() => {
     if (reduce) {
-      setDisplay(text);
       return;
     }
     const chars = text.split("");

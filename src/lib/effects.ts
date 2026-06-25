@@ -2153,6 +2153,547 @@ const clickHandler = () => {
   );
 };`,
   },
+
+  // ─────────────────────────────────────────────────────────────
+  //  Batch 2 — 15 new effects across Text, Hover, Scroll, Timeline, SVG, 3D
+  // ─────────────────────────────────────────────────────────────
+
+  {
+    id: "text-rainbow-flow",
+    title: "Rainbow Flow Text",
+    category: "Text",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A gradient sweeps continuously across headline text using a hue-rotating background-clip animation — pure eye candy for hero sections.",
+    tags: ["gradient", "hue-rotate", "loop", "background-clip"],
+    code: `import gsap from "gsap";
+
+// Element: <h1 class="rainbow">GSAP LAB</h1>
+// CSS: .rainbow { background: linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+gsap.to(".rainbow", {
+  backgroundPosition: "200% 50%",
+  duration: 3,
+  ease: "none",
+  repeat: -1,
+});`,
+  },
+  {
+    id: "text-glitch-split",
+    title: "Glitch RGB Split",
+    category: "Text",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A cyberpunk glitch headline with RGB-channel split layers that jitter and snap back via random() and a stepped ease.",
+    tags: ["glitch", "rgb-split", "clip-path", "random", "stepped"],
+    code: `import gsap from "gsap";
+
+// Three stacked copies of the text: .glitch, .glitch-r (red, offset), .glitch-b (blue, offset)
+const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.5 });
+
+tl.to(".glitch-r", { x: gsap.utils.random(-6, 6), duration: 0.08, repeat: 3, yoyo: true, ease: "steps(1)" })
+  .to(".glitch-b", { x: gsap.utils.random(-6, 6), duration: 0.08, repeat: 3, yoyo: true, ease: "steps(1)" }, 0)
+  .to(".glitch", { skewX: gsap.utils.random(-4, 4), duration: 0.06, yoyo: true, repeat: 1 }, 0)
+  .to(".glitch-r, .glitch-b", { x: 0, duration: 0.1 }, ">");`,
+  },
+  {
+    id: "text-counter-roll",
+    title: "Rolling Number Counter",
+    category: "Text",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A number spins up from zero with a snap ease and ScrollTrigger fires it when the stat scrolls into view — perfect for metrics rows.",
+    tags: ["counter", "scrolltrigger", "number", "snap"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const obj = { val: 0 };
+const el = document.querySelector(".counter");
+
+gsap.to(obj, {
+  val: 2024,
+  duration: 2,
+  ease: "power2.out",
+  scrollTrigger: { trigger: el, start: "top 85%" },
+  onUpdate: () => { el.textContent = Math.floor(obj.val).toLocaleString(); },
+});`,
+  },
+  {
+    id: "hover-underline-wipe",
+    title: "Underline Wipe",
+    category: "Hover",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A link underline wipes in from the left on hover and wipes out to the right on leave — the classic navigation affordance.",
+    tags: ["hover", "link", "underline", "x-percent"],
+    code: `import gsap from "gsap";
+
+const links = document.querySelectorAll(".wipe-link");
+links.forEach((link) => {
+  const bar = link.querySelector(".wipe-bar");
+  const enter = () => gsap.to(bar, { xPercent: 100, duration: 0.4, ease: "power3.out" });
+  const leave = () => gsap.to(bar, { xPercent: 200, duration: 0.4, ease: "power3.out", onComplete: () => gsap.set(bar, { xPercent: -100 }) });
+  link.addEventListener("mouseenter", enter);
+  link.addEventListener("mouseleave", leave);
+});`,
+  },
+  {
+    id: "hover-image-zoom-pan",
+    title: "Image Zoom Pan",
+    category: "Hover",
+    difficulty: "Easy",
+    isNew: true,
+    description: "An image smoothly zooms and pans toward the cursor inside a masked frame — the standard portfolio-card hover.",
+    tags: ["hover", "image", "zoom", "pan", "pointer"],
+    code: `import gsap from "gsap";
+
+const frame = document.querySelector(".zoom-frame");
+const img = frame.querySelector("img");
+
+frame.addEventListener("pointermove", (e) => {
+  const r = frame.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width - 0.5) * 20;
+  const y = ((e.clientY - r.top) / r.height - 0.5) * 20;
+  gsap.to(img, { x, y, scale: 1.15, duration: 0.6, ease: "power3.out" });
+});
+frame.addEventListener("pointerleave", () => {
+  gsap.to(img, { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.out" });
+});`,
+  },
+  {
+    id: "hover-button-fill",
+    title: "Corner Button Fill",
+    category: "Hover",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A solid color sweeps diagonally into a button from the bottom-left corner on hover, with the label color flipping for contrast.",
+    tags: ["hover", "button", "fill", "clip-path"],
+    code: `import gsap from "gsap";
+
+document.querySelectorAll(".fill-btn").forEach((btn) => {
+  const fill = btn.querySelector(".fill-layer");
+  btn.addEventListener("mouseenter", () => {
+    gsap.to(fill, { clipPath: "inset(0 0 0 0)", duration: 0.4, ease: "power3.out" });
+    gsap.to(btn.querySelector(".fill-label"), { color: "#0b0b0b", duration: 0.4 });
+  });
+  btn.addEventListener("mouseleave", () => {
+    gsap.to(fill, { clipPath: "inset(100% 0 0 0)", duration: 0.4, ease: "power3.out" });
+    gsap.to(btn.querySelector(".fill-label"), { color: "#fafafa", duration: 0.4 });
+  });
+});`,
+  },
+  {
+    id: "scroll-reveal-grid",
+    title: "Staggered Grid Reveal",
+    category: "Scroll",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A grid of cards wipes in row-by-row with a directional stagger tied to ScrollTrigger — the workhorse of any gallery section.",
+    tags: ["scrolltrigger", "grid", "stagger", "from"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+gsap.from(".grid-card", {
+  y: 60,
+  opacity: 0,
+  duration: 0.7,
+  ease: "power3.out",
+  stagger: { each: 0.08, from: "start" },
+  scrollTrigger: { trigger: ".grid", start: "top 80%" },
+});`,
+  },
+  {
+    id: "scroll-pinned-section",
+    title: "Pinned Content Swap",
+    category: "Scroll",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A section pins for one viewport while the headline + body cross-fade through three steps — a compact storytelling pattern.",
+    tags: ["scrolltrigger", "pin", "crossfade", "timeline"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const steps = gsap.utils.toArray(".step");
+const tl = gsap.timeline({
+  scrollTrigger: { trigger: ".pin-section", start: "top top", end: "+=300%", pin: true, scrub: 1 },
+});
+steps.forEach((step, i) => {
+  if (i > 0) tl.to(steps[i - 1], { opacity: 0, duration: 0.5 });
+  tl.fromTo(step, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 });
+});`,
+  },
+  {
+    id: "scroll-horizontal-cards",
+    title: "Horizontal Cards Parallax",
+    category: "Scroll",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A horizontal track of cards scrolls left as the page scrolls down, with cards closer to the camera moving slightly faster for depth.",
+    tags: ["scrolltrigger", "horizontal", "parallax", "pin"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const track = document.querySelector(".h-track");
+const cards = gsap.utils.toArray(".h-card");
+
+gsap.to(track, {
+  x: () => -(track.scrollWidth - window.innerWidth),
+  ease: "none",
+  scrollTrigger: { trigger: ".h-wrap", start: "top top", end: "+=200%", pin: true, scrub: 1 },
+});
+cards.forEach((c) => {
+  gsap.fromTo(c, { y: 0 }, {
+    y: -40, ease: "none",
+    scrollTrigger: { trigger: ".h-wrap", start: "top top", end: "+=200%", scrub: 1 },
+  });
+});`,
+  },
+  {
+    id: "timeline-preloader",
+    title: "Preloader Wipe",
+    category: "Timeline",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A full-screen preloader counts 0→100, then a solid panel wipes up-and-away to reveal the page — a premium site-load sequence.",
+    tags: ["timeline", "preloader", "counter", "wipe", "loader"],
+    code: `import gsap from "gsap";
+
+const obj = { val: 0 };
+const tl = gsap.timeline();
+
+tl.to(obj, {
+  val: 100, duration: 2, ease: "power2.inOut",
+  onUpdate: () => { document.querySelector(".pre-count").textContent = Math.floor(obj.val); },
+})
+.to(".pre-bar", { scaleX: 1, duration: 2, ease: "power2.inOut" }, 0)
+.to(".pre-overlay", { yPercent: -100, duration: 0.8, ease: "power4.inOut" })
+.from(".pre-content", { opacity: 0, y: 30, duration: 0.6 });`,
+  },
+  {
+    id: "timeline-stagger-cards",
+    title: "Card Deck Deal",
+    category: "Timeline",
+    difficulty: "Medium",
+    isNew: true,
+    description: "Five cards deal out one-by-one from a deck stack with a stagger, slight rotation, and a final settle — a playful entrance.",
+    tags: ["timeline", "cards", "deal", "stagger", "rotation"],
+    code: `import gsap from "gsap";
+
+const tl = gsap.timeline();
+tl.set(".deal-card", { x: 0, y: 0, rotation: 0, opacity: 0 });
+
+tl.to(".deal-card", {
+  opacity: 1,
+  duration: 0.4,
+  stagger: { each: 0.12, from: "start" },
+  ease: "back.out(1.7)",
+})
+.to(".deal-card", {
+  x: (i) => (i - 2) * 120,
+  rotation: (i) => (i - 2) * 4,
+  duration: 0.5,
+  stagger: 0.1,
+  ease: "power3.out",
+}, "-=0.2");`,
+  },
+  {
+    id: "svg-checkmark-draw",
+    title: "Checkmark Draw",
+    category: "SVG",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A circular outline draws in, then the checkmark stroke snaps into place with an elastic pop — the universal success state.",
+    tags: ["svg", "drawsvg", "checkmark", "success", "elastic"],
+    code: `import gsap from "gsap";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+gsap.registerPlugin(DrawSVGPlugin);
+
+const tl = gsap.timeline();
+tl.from(".check-circle", { drawSVG: 0, duration: 0.6, ease: "power2.inOut" })
+  .from(".check-tick", { drawSVG: 0, duration: 0.3, ease: "power2.out" }, "-=0.1")
+  .to(".check-group", { scale: 1.1, duration: 0.3, ease: "elastic.out(1, 0.5)" }, "-=0.05")
+  .to(".check-group", { scale: 1, duration: 0.2 });`,
+  },
+  {
+    id: "svg-circular-progress",
+    title: "Circular Progress Ring",
+    category: "SVG",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A circular stroke fills clockwise to 75% while a percentage counter ticks up alongside it — great for loading and skill bars.",
+    tags: ["svg", "progress", "ring", "counter", "stroke-dashoffset"],
+    code: `import gsap from "gsap";
+
+const ring = document.querySelector(".prog-ring");
+const len = ring.getTotalLength();
+const obj = { val: 0 };
+
+gsap.set(ring, { strokeDasharray: len, strokeDashoffset: len });
+
+gsap.to(ring, {
+  strokeDashoffset: len * 0.25, // 75% complete
+  duration: 1.6,
+  ease: "power2.inOut",
+});
+
+gsap.to(obj, {
+  val: 75,
+  duration: 1.6,
+  ease: "power2.inOut",
+  onUpdate: () => { document.querySelector(".prog-label").textContent = Math.floor(obj.val) + "%"; },
+});`,
+  },
+  {
+    id: "3d-tilt-portfolio",
+    title: "3D Portfolio Tilt",
+    category: "3D",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A portfolio card tilts in 3D toward the cursor with parallax depth on the image, title, and badge layers — premium and tactile.",
+    tags: ["3d", "tilt", "parallax", "pointer", "perspective"],
+    code: `import gsap from "gsap";
+
+const card = document.querySelector(".tilt-card");
+const layers = gsap.utils.toArray(".tilt-layer");
+
+card.addEventListener("pointermove", (e) => {
+  const r = card.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5;
+  const py = (e.clientY - r.top) / r.height - 0.5;
+  gsap.to(card, { rotateY: px * 18, rotateX: -py * 18, duration: 0.4, ease: "power2.out" });
+  layers.forEach((l, i) => {
+    gsap.to(l, { x: px * (8 + i * 6), y: py * (8 + i * 6), duration: 0.4 });
+  });
+});
+card.addEventListener("pointerleave", () => {
+  gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.6, ease: "power3.out" });
+  gsap.to(layers, { x: 0, y: 0, duration: 0.6 });
+});`,
+  },
+  {
+    id: "3d-rotate-gallery",
+    title: "3D Rotate Gallery",
+    category: "3D",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A cylinder of image panels rotates continuously on the Y axis with perspective depth — a looping showcase carousel.",
+    tags: ["3d", "gallery", "carousel", "rotation-y", "loop"],
+    code: `import gsap from "gsap";
+
+// N panels positioned around a cylinder via rotateY + translateZ
+gsap.to(".cylinder", {
+  rotationY: 360,
+  duration: 20,
+  ease: "none",
+  repeat: -1,
+});
+
+// Optional: pause on hover
+const gallery = document.querySelector(".cylinder-wrap");
+gallery.addEventListener("mouseenter", () => gsap.to(".cylinder", { timeScale: 0 }));
+gallery.addEventListener("mouseleave", () => gsap.to(".cylinder", { timeScale: 1 }));`,
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  //  Parallax batch — 6 dedicated parallax effects
+  // ─────────────────────────────────────────────────────────────
+
+  {
+    id: "parallax-mouse-scene",
+    title: "Mouse Scene Parallax",
+    category: "Hover",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A multi-layer scene (sun, mountains, trees) where each depth plane translates toward the cursor at a different rate — the classic hero parallax illusion.",
+    tags: ["parallax", "mousemove", "depth", "layers", "scene"],
+    code: `import gsap from "gsap";
+
+const scene = document.querySelector(".parallax-scene");
+const layers = gsap.utils.toArray(".p-layer");
+
+scene.addEventListener("pointermove", (e) => {
+  const r = scene.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  layers.forEach((layer, i) => {
+    const depth = (i + 1) * 20;
+    gsap.to(layer, {
+      x: x * depth,
+      y: y * depth,
+      duration: 0.6,
+      ease: "power3.out",
+    });
+  });
+});
+scene.addEventListener("pointerleave", () => {
+  gsap.to(layers, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" });
+});`,
+  },
+  {
+    id: "parallax-scroll-hero",
+    title: "Scroll Hero Parallax",
+    category: "Scroll",
+    difficulty: "Medium",
+    isNew: true,
+    description: "A landing hero where the background image drifts up slower than the foreground headline, creating depth as you scroll past — the award-site opener.",
+    tags: ["parallax", "scrolltrigger", "hero", "scrub", "depth"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+// Background drifts up 30% over the hero's scroll span
+gsap.to(".hero-bg", {
+  yPercent: -30,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".hero",
+    start: "top top",
+    end: "bottom top",
+    scrub: true,
+  },
+});
+
+// Foreground headline drifts faster + fades
+gsap.to(".hero-content", {
+  yPercent: 60,
+  opacity: 0,
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".hero",
+    start: "top top",
+    end: "bottom top",
+    scrub: true,
+  },
+});`,
+  },
+  {
+    id: "parallax-starfield",
+    title: "Parallax Starfield",
+    category: "Scroll",
+    difficulty: "Easy",
+    isNew: true,
+    description: "Three layers of stars drift upward at different speeds as you scroll, with the far layer barely moving and the near layer streaming past — a cosmic depth effect.",
+    tags: ["parallax", "starfield", "scrolltrigger", "scrub", "cosmic"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+// Far / mid / near star layers move at 0.3x, 0.6x, 1.2x scroll speed
+gsap.utils.toArray(".star-layer").forEach((layer) => {
+  const speed = parseFloat(layer.dataset.speed);
+  gsap.to(layer, {
+    yPercent: -speed * 100,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".cosmos",
+      start: "top top",
+      end: "bottom top",
+      scrub: true,
+    },
+  });
+});`,
+  },
+  {
+    id: "parallax-card-stack",
+    title: "Parallax Card Stack",
+    category: "Scroll",
+    difficulty: "Medium",
+    isNew: true,
+    description: "Overlapping cards each translate at different rates as they scroll into view, creating a layered cover-stack reveal — great for feature sections.",
+    tags: ["parallax", "cards", "stack", "scrolltrigger", "stagger"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const cards = gsap.utils.toArray(".stack-card");
+cards.forEach((card, i) => {
+  gsap.fromTo(card,
+    { y: 120, opacity: 0 },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 1,
+      ease: "power3.out",
+      scrollTrigger: { trigger: card, start: "top 85%" },
+    }
+  );
+  // Parallax drift as you scroll past
+  gsap.to(card, {
+    yPercent: -15 * (cards.length - i),
+    ease: "none",
+    scrollTrigger: { trigger: ".stack-wrap", start: "top center", end: "bottom top", scrub: 1 },
+  });
+});`,
+  },
+  {
+    id: "parallax-logo-tilt",
+    title: "Parallax Logo Tilt",
+    category: "Hover",
+    difficulty: "Easy",
+    isNew: true,
+    description: "A logo with separate shadow, fill, and glow layers that parallax on mousemove — the depth gives the brand mark a premium, tactile feel.",
+    tags: ["parallax", "logo", "mousemove", "depth", "brand"],
+    code: `import gsap from "gsap";
+
+const logo = document.querySelector(".logo-wrap");
+const layers = gsap.utils.toArray(".logo-layer");
+
+logo.addEventListener("pointermove", (e) => {
+  const r = logo.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  layers.forEach((layer, i) => {
+    gsap.to(layer, {
+      x: x * (10 + i * 8),
+      y: y * (10 + i * 8),
+      duration: 0.5,
+      ease: "power3.out",
+    });
+  });
+});
+logo.addEventListener("pointerleave", () => {
+  gsap.to(layers, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.3)" });
+});`,
+  },
+  {
+    id: "parallax-velocity-blur",
+    title: "Scroll Velocity Blur",
+    category: "Scroll",
+    difficulty: "Hard",
+    isNew: true,
+    description: "Parallax layers blur proportionally to scroll velocity — slow scrolls stay sharp, fast scrolls smear the depth planes for a cinematic motion effect.",
+    tags: ["parallax", "velocity", "blur", "scrolltrigger", "scrub"],
+    code: `import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+let velocity = 0;
+const layers = gsap.utils.toArray(".v-layer");
+
+ScrollTrigger.create({
+  trigger: ".v-section",
+  start: "top bottom",
+  end: "bottom top",
+  onUpdate: (self) => {
+    velocity = self.getVelocity();
+    layers.forEach((layer, i) => {
+      const depth = (i + 1) * 0.04;
+      const blur = Math.min(Math.abs(velocity) * depth, 12);
+      gsap.to(layer, {
+        y: -velocity * 0.005 * (i + 1),
+        filter: \`blur(\${blur}px)\`,
+        duration: 0.3,
+        overwrite: "auto",
+        ease: "power2.out",
+      });
+    });
+  },
+});`,
+  },
 ];
 
 

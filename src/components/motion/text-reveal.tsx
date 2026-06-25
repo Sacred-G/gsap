@@ -46,23 +46,26 @@ export function TextReveal({
   const lines = Array.isArray(text) ? text : [text];
   const s = { ...DEFAULT_SPRING, ...spring };
 
-  let unitIndex = 0;
-  const lineCounts = new Map<string, number>();
+  // Pre-calculate line units and their absolute indices to avoid mutation during JSX rendering
+  const lineUnits = lines.map((line) => split === "word" ? line.split(" ") : Array.from(line));
+  const processedLines = lineUnits.map((units, lineIdx) => {
+    const prevUnitsCount = lineUnits.slice(0, lineIdx).reduce((acc, curr) => acc + curr.length, 0);
+    const processedUnits = units.map((unit, unitIdx) => {
+      const index = prevUnitsCount + unitIdx;
+      return { unit, index, isLast: unitIdx === units.length - 1 };
+    });
+    return { lineKey: `${lines[lineIdx]}-${lineIdx}`, units: processedUnits };
+  });
 
   return (
     <Comp ref={ref} className={cn("block", className)}>
-      {lines.map((line) => {
-        const units = split === "word" ? line.split(" ") : Array.from(line);
-        const lineCount = lineCounts.get(line) ?? 0;
-        lineCounts.set(line, lineCount + 1);
-        const lineKey = `${line}-${lineCount}`;
+      {processedLines.map(({ lineKey, units }) => {
         const unitCounts = new Map<string, number>();
 
         return (
           <span key={lineKey} className="block">
-            {units.map((unit, i) => {
-              const d = delay + unitIndex * stagger;
-              unitIndex += 1;
+            {units.map(({ unit, index, isLast }) => {
+              const d = delay + index * stagger;
               const unitCount = unitCounts.get(unit) ?? 0;
               unitCounts.set(unit, unitCount + 1);
               const unitKey = `${unit}-${unitCount}`;
@@ -90,7 +93,7 @@ export function TextReveal({
                   className="inline-block will-change-transform"
                 >
                   {unit}
-                  {split === "word" && i < units.length - 1 ? (
+                  {split === "word" && !isLast ? (
                     <span className="inline-block">&nbsp;</span>
                   ) : null}
                 </motion.span>

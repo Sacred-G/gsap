@@ -47,6 +47,14 @@ export function MultiChainSwap({
 
   const numericAmount = Number(amount) || 0;
   const quoteKey = `${numericAmount}:${fromId}:${toId}`;
+  const [prevQuoteKey, setPrevQuoteKey] = useState(quoteKey);
+  if (quoteKey !== prevQuoteKey) {
+    setPrevQuoteKey(quoteKey);
+    if (numericAmount !== 0) {
+      setQuoting(true);
+    }
+  }
+
   const rate = useMemo(() => {
     if (!from.usd || !to.usd) return 1;
     return from.usd / to.usd;
@@ -54,12 +62,10 @@ export function MultiChainSwap({
   const toAmount = numericAmount * rate;
 
   useEffect(() => {
-    if (!quoteKey) return;
-    if (numericAmount === 0) return;
-    setQuoting(true);
+    if (!quoting) return;
     const id = setTimeout(() => setQuoting(false), 450);
     return () => clearTimeout(id);
-  }, [numericAmount, quoteKey]);
+  }, [quoting]);
 
   const flip = () => {
     setFlipRot((r) => r + 180);

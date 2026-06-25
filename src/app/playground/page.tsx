@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
-import { 
-  Zap, 
-  Play, 
-  RotateCcw, 
-  Share2, 
-  Terminal, 
-  Trash2, 
-  ChevronDown, 
-  ChevronUp, 
-  Code2, 
+import {
+  Zap,
+  Play,
+  RotateCcw,
+  Share2,
+  Terminal,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  Code2,
   Sparkles,
   ArrowLeft,
   Settings,
@@ -19,7 +19,8 @@ import {
   Copy,
   Check,
   Undo2,
-  Redo2
+  Redo2,
+  Bookmark
 } from "lucide-react";
 import Editor from "@monaco-editor/react";
 import { 
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/resizable";
 import { PLAYGROUND_TEMPLATES, type PlaygroundTemplate } from "@/lib/playground-templates";
 import { useToast } from "@/hooks/use-toast";
+import { useSnippets } from "@/hooks/use-snippets";
 import { Button } from "@/components/ui/button";
 
 interface ConsoleLogItem {
@@ -47,7 +49,7 @@ export default function PlaygroundPage() {
   const [jsCode, setJsCode] = useState("");
   
   // App UI states
-  const [activeTab, setActiveTab] = useState<"html" | "css" | "js" | "ai">("js");
+  const [activeTab, setActiveTab] = useState<"html" | "css" | "js" | "ai" | "snippets">("js");
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
   const [autoRun, setAutoRun] = useState(true);
   const [isConsoleOpen, setIsConsoleOpen] = useState(true);
@@ -64,11 +66,25 @@ export default function PlaygroundPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGeneratingComments, setIsGeneratingComments] = useState(false);
 
+  // GSAP Scrubber states
+  const [gsapPlayhead, setGsapPlayhead] = useState({
+    time: 0,
+    duration: 0,
+    progress: 0,
+    paused: true
+  });
+  const [scrubberSpeed, setScrubberSpeed] = useState(1);
+
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const terminalEndRef = useRef<HTMLDivElement>(null);
   const htmlEditorRef = useRef<any>(null);
   const cssEditorRef = useRef<any>(null);
   const jsEditorRef = useRef<any>(null);
+
+  // Snippet library
+  const snippetsApi = useSnippets();
+  const [snippetViewId, setSnippetViewId] = useState<string | null>(null);
+  const viewedSnippet = snippetsApi.snippets.find((s) => s.id === snippetViewId) || null;
 
   const systemPrompt = `You are an expert Frontend Developer and GSAP Animation specialist. 
 Your task is to modify the provided code (HTML, CSS, and JS) based on the user's instructions.
@@ -369,6 +385,42 @@ ${jsCode}
     }
   }, []);
 
+  const postIframeCommand = useCallback((command: { type: string; [key: string]: any }) => {
+    if (iframeRef.current && iframeRef.current.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(command, "*");
+    }
+  }, []);
+
+  const togglePlayPause = () => {
+    postIframeCommand({ type: gsapPlayhead.paused ? "GSAP_PLAY" : "GSAP_PAUSE" });
+  };
+  const handleSeek = (progressPercent: number) => {
+    postIframeCommand({ type: "GSAP_SEEK", progress: progressPercent / 100 });
+  };
+  const handleSpeedChange = (speed: number) => {
+    setScrubberSpeed(speed);
+    postIframeCommand({ type: "GSAP_SPEED", speed });
+  };
+  const handleRestart = () => {
+    postIframeCommand({ type: "GSAP_RESTART" });
+  };
+
+  // Listen for GSAP ticks from preview
+  useEffect(() => {
+    const handleIframeMessage = (e: MessageEvent) => {
+      if (e.data && e.data.type === "GSAP_TICK") {
+        setGsapPlayhead({
+          time: e.data.time,
+          duration: e.data.duration,
+          progress: e.data.progress,
+          paused: e.data.paused
+        });
+      }
+    };
+    window.addEventListener("message", handleIframeMessage);
+    return () => window.removeEventListener("message", handleIframeMessage);
+  }, []);
+
   // Save to LocalStorage on edit
   useEffect(() => {
     if (!mounted) return;
@@ -492,6 +544,42 @@ ${jsCode}
       gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, MotionPathPlugin, TextPlugin, EasePack);
     } catch (e) {
       console.error("Plugin registration error: " + e.message);
+    }
+  </script>
+
+  <!-- GSAP Global Scrubber Bridge -->
+  <script>
+    window.addEventListener("message", (e) => {
+      if (!window.gsap) return;
+      const cmd = e.data;
+      if (cmd.type === "GSAP_PLAY") {
+        gsap.globalTimeline.play();
+      } else if (cmd.type === "GSAP_PAUSE") {
+        gsap.globalTimeline.pause();
+      } else if (cmd.type === "GSAP_SEEK") {
+        gsap.globalTimeline.progress(cmd.progress);
+      } else if (cmd.type === "GSAP_SPEED") {
+        gsap.globalTimeline.timeScale(cmd.speed);
+      } else if (cmd.type === "GSAP_RESTART") {
+        gsap.globalTimeline.restart();
+      }
+    });
+
+    if (window.gsap) {
+      gsap.ticker.add(() => {
+        const duration = gsap.globalTimeline.duration();
+        const time = gsap.globalTimeline.time();
+        const progress = gsap.globalTimeline.progress();
+        const paused = gsap.globalTimeline.paused();
+        
+        window.parent.postMessage({
+          type: "GSAP_TICK",
+          duration,
+          time,
+          progress,
+          paused
+        }, "*");
+      });
     }
   </script>
 
@@ -718,7 +806,7 @@ ${jsCode}
               {/* Tab Header Controls */}
               <div className="flex h-10 w-full shrink-0 justify-between border-b border-white/5 bg-[#09090c] px-4">
                 <div className="flex items-center gap-1">
-                  {(["html", "css", "js", "ai"] as const).map((tab) => (
+                  {(["html", "css", "js", "ai", "snippets"] as const).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -730,10 +818,12 @@ ${jsCode}
                     >
                       {tab === "ai" ? (
                         <Sparkles className={`h-3.5 w-3.5 ${activeTab === tab ? "text-cyan-400" : "text-zinc-650"}`} />
+                      ) : tab === "snippets" ? (
+                        <Bookmark className={`h-3.5 w-3.5 ${activeTab === tab ? "text-cyan-400" : "text-zinc-500"}`} />
                       ) : (
                         <Code2 className={`h-3.5 w-3.5 ${activeTab === tab ? "text-cyan-400" : "text-zinc-655"}`} />
                       )}
-                      {tab === "ai" ? "AI Helper" : tab}
+                      {tab === "ai" ? "AI Helper" : tab === "snippets" ? `Snippets${snippetsApi.snippets.length ? ` (${snippetsApi.snippets.length})` : ""}` : tab}
                     </button>
                   ))}
                 </div>
@@ -952,6 +1042,139 @@ ${jsCode}
                     )}
                   </div>
                 )}
+
+                {/* Snippets library panel */}
+                {activeTab === "snippets" && (
+                  <div className="h-full w-full flex animate-in fade-in duration-150">
+                    <div className="w-[260px] shrink-0 h-full overflow-y-auto scrollbar-thin border-r border-white/5 bg-[#08080b] py-2">
+                      <div className="px-3 pb-1.5 flex items-center justify-between">
+                        <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-600">
+                          {snippetsApi.authed ? "Saved Snippets" : "Local Snippets"}
+                        </span>
+                        <span className="text-[9px] font-mono text-zinc-600">{snippetsApi.snippets.length}</span>
+                      </div>
+                      {snippetsApi.loading ? (
+                        <div className="px-3 py-4 text-[11px] text-zinc-600">Loading…</div>
+                      ) : snippetsApi.snippets.length === 0 ? (
+                        <div className="px-3 py-6 text-center">
+                          <Bookmark className="h-5 w-5 mx-auto mb-1.5 text-zinc-700" />
+                          <p className="text-[11px] text-zinc-600">No snippets yet</p>
+                          <p className="text-[10px] text-zinc-700 mt-1">
+            Save code from the chat with the bookmark button.
+                          </p>
+                        </div>
+                      ) : (
+                        snippetsApi.snippets.map((s) => (
+                          <button
+                            key={s.id}
+                            onClick={() => setSnippetViewId(s.id)}
+                            className={`w-full text-left px-3 py-2 border-b border-white/[.03] transition-colors cursor-pointer ${
+                              snippetViewId === s.id
+                                ? "bg-cyan-950/30 border-l-2 border-l-cyan-500"
+                                : "hover:bg-white/5 border-l-2 border-l-transparent"
+                            }`}
+                          >
+                            <div className="text-[11px] font-semibold text-zinc-200 truncate">{s.title}</div>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className="text-[9px] font-mono text-cyan-400 uppercase">{s.language}</span>
+                              {s.tags && (
+                                <span className="text-[9px] text-zinc-600 truncate">{s.tags}</span>
+                              )}
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                    <div className="flex-1 flex flex-col overflow-hidden">
+                      {viewedSnippet ? (
+                        <>
+                          <div className="flex items-center justify-between px-3 py-2 border-b border-white/5 bg-[#09090c] shrink-0">
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-zinc-200 truncate">{viewedSnippet.title}</div>
+                              <div className="text-[9px] text-zinc-500 font-mono">
+                                {viewedSnippet.language} · {viewedSnippet.source} · {new Date(viewedSnippet.updatedAt).toLocaleDateString()}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(viewedSnippet.code);
+                                  toast({ title: "Copied!", description: "Snippet copied to clipboard." });
+                                }}
+                                className="h-7 gap-1 text-[10px] font-bold border-white/5 bg-white/5"
+                              >
+                                <Copy className="h-3 w-3" /> Copy
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => {
+                                  setJsCode((prev) => prev + (prev && !prev.endsWith("\n") ? "\n\n" : "") + viewedSnippet.code);
+                                  setActiveTab("js");
+                                  toast({ title: "Inserted into JS", description: "Appended to the JS editor." });
+                                }}
+                                className="h-7 gap-1 text-[10px] font-extrabold bg-cyan-500 text-zinc-950 hover:bg-cyan-400"
+                              >
+                                <ArrowLeft className="h-3 w-3 rotate-180" /> Insert into JS
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  if (confirm(`Delete "${viewedSnippet.title}"?`)) {
+                                    snippetsApi.deleteSnippet(viewedSnippet.id);
+                                    setSnippetViewId(null);
+                                  }
+                                }}
+                                className="h-7 w-7 p-0 text-zinc-500 hover:text-rose-400"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="flex-1">
+                            <Editor
+                              height="100%"
+                              language={(() => {
+                                const l = viewedSnippet.language.toLowerCase();
+                                if (l === "tsx" || l === "ts") return "typescript";
+                                if (l === "jsx" || l === "js" || l === "mjs") return "javascript";
+                                if (l === "html") return "html";
+                                if (l === "css") return "css";
+                                if (l === "json") return "json";
+                                if (l === "yaml" || l === "yml") return "yaml";
+                                if (l === "md" || l === "markdown") return "markdown";
+                                if (l === "py") return "python";
+                                if (l === "sh" || l === "bash") return "shell";
+                                return "plaintext";
+                              })()}
+                              theme="vs-dark"
+                              value={viewedSnippet.code}
+                              options={{
+                                readOnly: true,
+                                minimap: { enabled: false },
+                                fontSize: 13,
+                                automaticLayout: true,
+                                scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
+                              }}
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-center p-6">
+                          <div className="max-w-xs">
+                            <Bookmark className="h-8 w-8 mx-auto mb-2 text-zinc-700" />
+                            <h3 className="text-sm font-bold text-zinc-300">Snippet library</h3>
+                            <p className="text-xs text-zinc-600 mt-1.5 leading-relaxed">
+                              Save reusable code chunks from the chat (bookmark button on any code block or the artifact Save menu) and insert them here into your playground.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </ResizablePanel>
@@ -983,13 +1206,81 @@ ${jsCode}
                   </div>
                   
                   {/* Compilation canvas */}
-                  <div className="flex-1 bg-white relative">
-                    <iframe
-                      ref={iframeRef}
-                      title="Preview Frame"
-                      sandbox="allow-scripts allow-modals"
-                      className="h-full w-full border-none bg-white"
-                    />
+                  <div className="flex-1 bg-white relative flex flex-col overflow-hidden">
+                    <div className="flex-1 relative">
+                      <iframe
+                        ref={iframeRef}
+                        title="Preview Frame"
+                        sandbox="allow-scripts allow-modals"
+                        className="h-full w-full border-none bg-white"
+                      />
+                    </div>
+                    
+                    {/* GSDevTools Timeline Scrubber Overlay */}
+                    <div className="flex h-12 w-full items-center justify-between border-t border-white/5 bg-[#09090c]/90 px-4 gap-4 backdrop-blur-md shrink-0">
+                      {/* Playback Controls */}
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={togglePlayPause}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-all cursor-pointer border border-white/5"
+                          title={gsapPlayhead.paused ? "Play" : "Pause"}
+                        >
+                          {gsapPlayhead.paused ? (
+                            <Play className="h-3.5 w-3.5 fill-current text-zinc-300" />
+                          ) : (
+                            <span className="flex gap-0.5">
+                              <span className="h-3 w-1 bg-zinc-300 rounded" />
+                              <span className="h-3 w-1 bg-zinc-300 rounded" />
+                            </span>
+                          )}
+                        </button>
+                        
+                        <button
+                          onClick={handleRestart}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-all cursor-pointer border border-white/5"
+                          title="Restart Timeline"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5 text-zinc-300" />
+                        </button>
+                      </div>
+
+                      {/* Slider Progress Scrubber */}
+                      <div className="flex-1 flex items-center gap-3">
+                        <span className="text-[10px] font-mono text-zinc-500 select-none">
+                          {gsapPlayhead.time.toFixed(1)}s
+                        </span>
+                        
+                        <input
+                          type="range"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          value={gsapPlayhead.progress * 100}
+                          onChange={(e) => handleSeek(parseFloat(e.target.value))}
+                          className="flex-1 h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-cyan-500 outline-none focus:accent-cyan-400"
+                        />
+                        
+                        <span className="text-[10px] font-mono text-zinc-500 select-none">
+                          {gsapPlayhead.duration.toFixed(1)}s
+                        </span>
+                      </div>
+
+                      {/* Speed Controls */}
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[9px] font-bold text-zinc-600 uppercase tracking-widest font-mono select-none">Speed:</span>
+                        <select
+                          value={scrubberSpeed}
+                          onChange={(e) => handleSpeedChange(parseFloat(e.target.value))}
+                          className="bg-[#0b0c10] text-[10px] font-mono font-bold text-cyan-400 border border-white/5 px-2 py-1 rounded-lg cursor-pointer focus:outline-none"
+                        >
+                          <option value="0.25">0.25x</option>
+                          <option value="0.5">0.5x</option>
+                          <option value="1">1.0x</option>
+                          <option value="1.5">1.5x</option>
+                          <option value="2">2.0x</option>
+                        </select>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </ResizablePanel>

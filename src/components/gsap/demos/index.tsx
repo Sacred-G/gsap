@@ -10,8 +10,11 @@ import {
   TextMaskRevealDemo,
   TextPluginTypewriterDemo,
   TextBlurStaggerDemo,
+  TextRainbowFlowDemo,
+  TextGlitchSplitDemo,
+  TextCounterRollDemo,
 } from "./text"
-import { HoverMagneticDemo, HoverTilt3dDemo, HoverScaleGlowDemo, HoverSpotlightCardDemo, HoverSparkBurstDemo } from "./hover"
+import { HoverMagneticDemo, HoverTilt3dDemo, HoverScaleGlowDemo, HoverSpotlightCardDemo, HoverSparkBurstDemo, HoverUnderlineWipeDemo, HoverImageZoomPanDemo, HoverButtonFillDemo, ParallaxMouseSceneDemo, ParallaxLogoTiltDemo } from "./hover"
 import {
   ScrollFadeUpDemo,
   ScrollParallaxDemo,
@@ -20,10 +23,17 @@ import {
   ClipPathRevealDemo,
   ScrollTextHighlightDemo,
   ScrollLineConnectDemo,
+  ScrollRevealGridDemo,
+  ScrollPinnedSectionDemo,
+  ScrollHorizontalCardsDemo,
+  ParallaxScrollHeroDemo,
+  ParallaxStarfieldDemo,
+  ParallaxCardStackDemo,
+  ParallaxVelocityBlurDemo,
 } from "./scroll"
-import { TimelineHeroDemo, TimelineLoaderDemo, EntranceElasticBounceDemo } from "./timeline"
-import { SvgPathDrawDemo, SvgOrbitDemo, SvgBlobMorphDemo, SvgTextPathDemo, SvgMorphButtonDemo, SvgWaterDisplacementDemo } from "./svg"
-import { ThreeDFlipCardDemo, ThreeDCubeRotateDemo, ThreeDLayeredHoverDemo, ThreeDFoldingPanelDemo, ThreeDLayeredGlassStackDemo } from "./threed"
+import { TimelineHeroDemo, TimelineLoaderDemo, EntranceElasticBounceDemo, TimelinePreloaderDemo, TimelineStaggerCardsDemo } from "./timeline"
+import { SvgPathDrawDemo, SvgOrbitDemo, SvgBlobMorphDemo, SvgTextPathDemo, SvgMorphButtonDemo, SvgWaterDisplacementDemo, SvgCheckmarkDrawDemo, SvgCircularProgressDemo } from "./svg"
+import { ThreeDFlipCardDemo, ThreeDCubeRotateDemo, ThreeDLayeredHoverDemo, ThreeDFoldingPanelDemo, ThreeDLayeredGlassStackDemo, ThreeDTiltPortfolioDemo, ThreeDRotateGalleryDemo } from "./threed"
 import { MotionPathFlightDemo, MotionPathTrailDemo, MotionPathScrollDrawDemo } from "./motionpath"
 import {
   TextScrambleDemo,
@@ -143,4 +153,27 @@ export const DEMO_MAP: Record<string, DemoComponent> = {
   "webgl-shader-displacement": WebGLShaderDisplacementDemo,
   "webgl-geometry-explode": WebGLGeometryExplodeDemo,
   "webgl-liquid-sphere": WebGLLiquidSphereDemo,
+  // Batch 2
+  "text-rainbow-flow": TextRainbowFlowDemo,
+  "text-glitch-split": TextGlitchSplitDemo,
+  "text-counter-roll": TextCounterRollDemo,
+  "hover-underline-wipe": HoverUnderlineWipeDemo,
+  "hover-image-zoom-pan": HoverImageZoomPanDemo,
+  "hover-button-fill": HoverButtonFillDemo,
+  "scroll-reveal-grid": ScrollRevealGridDemo,
+  "scroll-pinned-section": ScrollPinnedSectionDemo,
+  "scroll-horizontal-cards": ScrollHorizontalCardsDemo,
+  "timeline-preloader": TimelinePreloaderDemo,
+  "timeline-stagger-cards": TimelineStaggerCardsDemo,
+  "svg-checkmark-draw": SvgCheckmarkDrawDemo,
+  "svg-circular-progress": SvgCircularProgressDemo,
+  "3d-tilt-portfolio": ThreeDTiltPortfolioDemo,
+  "3d-rotate-gallery": ThreeDRotateGalleryDemo,
+  // Parallax batch
+  "parallax-mouse-scene": ParallaxMouseSceneDemo,
+  "parallax-logo-tilt": ParallaxLogoTiltDemo,
+  "parallax-scroll-hero": ParallaxScrollHeroDemo,
+  "parallax-starfield": ParallaxStarfieldDemo,
+  "parallax-card-stack": ParallaxCardStackDemo,
+  "parallax-velocity-blur": ParallaxVelocityBlurDemo,
 }

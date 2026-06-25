@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PromptCartDrawer } from "@/components/gsap/prompt-cart-drawer";
+import { SessionProviderWrapper } from "@/components/providers/session-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,9 +50,11 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          {children}
-          <Toaster />
-          <PromptCartDrawer />
+          <SessionProviderWrapper>
+            {children}
+            <Toaster />
+            <PromptCartDrawer />
+          </SessionProviderWrapper>
         </ThemeProvider>
       </body>
     </html>

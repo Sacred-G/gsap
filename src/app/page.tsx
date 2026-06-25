@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { Search, Github, Zap, X, Star, ArrowUpDown, Shuffle, Download, Upload, Sparkles } from "lucide-react"
+import { Search, Github, Zap, X, Star, ArrowUpDown, Shuffle, Download, Upload, Sparkles, Copy, Check, Clock } from "lucide-react"
 import { Hero } from "@/components/gsap/hero"
 import { FeaturedSections } from "@/components/gsap/featured-sections"
 import { EffectCard } from "@/components/gsap/effect-card"
@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/select"
 import { CATEGORIES, EFFECTS, type Category, type Difficulty, type Effect } from "@/lib/effects"
 import { useFavorites } from "@/hooks/use-favorites"
+import { useRecentlyViewed } from "@/hooks/use-recently-viewed"
+import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 
 type CatFilter = Category | "All"
@@ -57,6 +59,37 @@ export default function Home() {
   const [active, setActive] = useState<Effect | null>(null)
 
   const { favorites, count: favCount } = useFavorites()
+  const { recent, track, clear: clearRecent } = useRecentlyViewed()
+  const { toast } = useToast()
+  const [copiedAll, setCopiedAll] = useState(false)
+
+  // Track when an effect is opened in the modal
+  useEffect(() => {
+    if (active) track(active.id)
+  }, [active, track])
+
+  const recentEffects = recent
+    .map((id) => EFFECTS.find((e) => e.id === id))
+    .filter((e): e is Effect => !!e)
+
+  const handleCopyAllFavorites = () => {
+    const favEffects = EFFECTS.filter((e) => favorites.has(e.id))
+    if (favEffects.length === 0) return
+    const bundle = favEffects
+      .map(
+        (e, i) =>
+          `// ═══════════════════════════════════════════════\n// ${i + 1}. ${e.title} (${e.category})\n// ═══════════════════════════════════════════════\n${e.code}`
+      )
+      .join("\n\n\n")
+    navigator.clipboard.writeText(bundle).then(() => {
+      setCopiedAll(true)
+      toast({
+        title: "Copied all favorites!",
+        description: `${favEffects.length} effect${favEffects.length > 1 ? "s" : ""} (${bundle.length.toLocaleString()} chars) copied to clipboard.`,
+      })
+      setTimeout(() => setCopiedAll(false), 2000)
+    })
+  }
 
   const searchRef = useRef<HTMLInputElement | null>(null)
 
@@ -442,14 +475,24 @@ export default function Home() {
                   {favCount > 0 && <span className="tabular-nums">({favCount})</span>}
                 </button>
                 {favCount > 0 && (
-                  <button
-                    onClick={exportFavorites}
-                    className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-all hover:text-foreground"
-                    title="Export favorites as JSON"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    Export
-                  </button>
+                  <>
+                    <button
+                      onClick={handleCopyAllFavorites}
+                      className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-all hover:text-foreground"
+                      title="Copy all favorite effects' code to clipboard"
+                    >
+                      {copiedAll ? <Check className="h-3.5 w-3.5 text-[var(--accent-emerald)]" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedAll ? "Copied!" : "Copy all"}
+                    </button>
+                    <button
+                      onClick={exportFavorites}
+                      className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-all hover:text-foreground"
+                      title="Export favorites as JSON"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export
+                    </button>
+                  </>
                 )}
                 <button
                   onClick={importFavorites}
@@ -470,6 +513,53 @@ export default function Home() {
               </div>
             </div>
           </div>
+
+          {/* Recently viewed */}
+          {!hasFilters && recentEffects.length > 1 && (
+            <div className="mb-8">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+                    Recently viewed
+                  </h3>
+                  <span className="text-[10px] font-mono text-muted-foreground/60">
+                    {recentEffects.length}
+                  </span>
+                </div>
+                <button
+                  onClick={clearRecent}
+                  className="text-[11px] font-semibold text-muted-foreground/60 hover:text-foreground transition-colors"
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                {recentEffects.slice(0, 5).map((effect) => (
+                  <button
+                    key={effect.id}
+                    onClick={() => setActive(effect)}
+                    className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-border/80 hover:shadow-md"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground/60">
+                        {effect.category}
+                      </span>
+                      <span className="text-[10px] font-mono text-muted-foreground/40">
+                        #{effect.id.split("-")[0]}
+                      </span>
+                    </div>
+                    <h4 className="text-sm font-bold text-foreground leading-tight group-hover:text-foreground">
+                      {effect.title}
+                    </h4>
+                    <p className="text-[11px] leading-relaxed text-muted-foreground line-clamp-2">
+                      {effect.description}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Grid */}
           {filtered.length > 0 ? (
@@ -589,7 +679,7 @@ gsap.from(".fade-up", {
                 <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Effects</div>
               </div>
               <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
-                <div className="text-xl font-black text-gradient">8</div>
+                <div className="text-xl font-black text-gradient">{CATEGORY_COUNT}</div>
                 <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Categories</div>
               </div>
               <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
@@ -651,10 +741,13 @@ gsap.from(".fade-up", {
   )
 }
 
+const EFFECT_COUNT = EFFECTS.length
+const CATEGORY_COUNT = CATEGORIES.filter((c) => c.id !== "All").length
+
 const STEPS = [
   {
     title: "Pick an effect",
-    body: "Browse 50 hand-crafted effects across 8 categories — from basics to SplitText, Flip, MorphSVG, DrawSVG, Draggable, Observer, CustomEase & ScrollSmoother. Filter, search, sort, shuffle, navigate with arrow keys, or share via permalink.",
+    body: `Browse ${EFFECT_COUNT} hand-crafted effects across ${CATEGORY_COUNT} categories — from basics to SplitText, Flip, MorphSVG, DrawSVG, Draggable, Observer, CustomEase & ScrollSmoother. Filter, search, sort, shuffle, navigate with arrow keys, or share via permalink.`,
   },
   {
     title: "Watch it run",

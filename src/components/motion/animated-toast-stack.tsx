@@ -22,6 +22,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -254,6 +255,8 @@ export function useAnimatedToastStack({
   );
 }
 
+const emptySubscribe = () => () => {};
+
 export function AnimatedToastStack({
   toasts,
   onDismiss,
@@ -268,15 +271,15 @@ export function AnimatedToastStack({
   icons,
   renderToast,
 }: AnimatedToastStackProps) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const visibleToasts = toasts.slice(-maxVisible);
   const isBottom = position.startsWith("bottom");
   const resolvedPlacement = placement ?? (fixed ? "fixed" : "static");
   const shouldPortal = portal ?? resolvedPlacement === "fixed";
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const stack = (
     <ol

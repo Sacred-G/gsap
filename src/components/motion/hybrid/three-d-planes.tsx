@@ -82,6 +82,7 @@ function Card({ item, index, trackX }: CardProps) {
   const [windowWidth, setWindowWidth] = useState(1200)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setWindowWidth(window.innerWidth)
     const handleResize = () => setWindowWidth(window.innerWidth)
     window.addEventListener("resize", handleResize)
@@ -183,6 +184,7 @@ export function ThreeDPlanes({ isMini = false, customScrollProgress }: { isMini?
   const [windowWidth, setWindowWidth] = useState(1200)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setWindowWidth(window.innerWidth)
     const handleResize = () => setWindowWidth(window.innerWidth)
     window.addEventListener("resize", handleResize)

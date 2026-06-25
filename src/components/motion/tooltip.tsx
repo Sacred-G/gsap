@@ -95,7 +95,6 @@ const REDUCED_VARIANTS: Variants = {
 // Once any tooltip has just closed, neighbouring tooltips open without the
 // initial delay — moving along a toolbar feels instant after the first one.
 const WARM_WINDOW_MS = 300;
-let lastHiddenAt = 0;
 
 export function Tooltip({ content, children, side = "top", delay = 120, className, wrapperClassName }: TooltipProps) {
   const [open, setOpen] = useState(false);
@@ -107,6 +106,13 @@ export function Tooltip({ content, children, side = "top", delay = 120, classNam
   const show = () => {
     if (!canHover) return;
     if (timer.current) clearTimeout(timer.current);
+    let lastHiddenAt = 0;
+    try {
+      if (typeof window !== "undefined") {
+        const val = sessionStorage.getItem("beui-tooltip-last-hidden");
+        if (val) lastHiddenAt = Number(val);
+      }
+    } catch (e) {}
     const warm = Date.now() - lastHiddenAt < WARM_WINDOW_MS;
     timer.current = setTimeout(() => setOpen(true), warm ? 0 : delay);
   };
@@ -115,7 +121,13 @@ export function Tooltip({ content, children, side = "top", delay = 120, classNam
       clearTimeout(timer.current);
       timer.current = null;
     }
-    if (open) lastHiddenAt = Date.now();
+    if (open) {
+      try {
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("beui-tooltip-last-hidden", String(Date.now()));
+        }
+      } catch (e) {}
+    }
     setOpen(false);
   };
 

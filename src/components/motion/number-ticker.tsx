@@ -48,9 +48,9 @@ export function NumberTicker({
   const inView = useInView(containerRef, { once: true, amount: 0.6 });
   const [armed, setArmed] = useState(!startOnView);
 
-  useEffect(() => {
-    if (startOnView && inView) setArmed(true);
-  }, [startOnView, inView]);
+  if (startOnView && inView && !armed) {
+    setArmed(true);
+  }
 
   const text = useMemo(() => {
     const rounded = Math.round(value);

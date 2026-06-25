@@ -72,16 +72,16 @@ export function OTPInput({
   const [active, setActive] = useState(0);
 
   const joined = slots.join("");
-  const joinedRef = useRef(joined);
-  joinedRef.current = joined;
 
-  // Pull in external value changes; skip when the parent is just echoing our own
-  // onChange, so internal holes survive the controlled round-trip.
-  useEffect(() => {
-    if (!controlled) return;
+  // Sync controlled value changes during render to prevent set-state-in-effect issues
+  const [prevControlledValue, setPrevControlledValue] = useState(controlledValue);
+  if (controlled && controlledValue !== prevControlledValue) {
+    setPrevControlledValue(controlledValue);
     const incoming = sanitize(controlledValue, length);
-    if (incoming !== joinedRef.current) setSlots(toSlots(incoming, length));
-  }, [controlled, controlledValue, length]);
+    if (incoming !== joined) {
+      setSlots(toSlots(incoming, length));
+    }
+  }
 
   const commit = (next: string[]) => {
     const wasComplete = slots.every((c) => c !== "");

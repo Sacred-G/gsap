@@ -272,3 +272,194 @@ export function HoverSparkBurstDemo({ trigger }: DemoProps) {
 }
 
 
+
+export function HoverUnderlineWipeDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelectorAll(".wipe-link"), { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power3.out" })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const links = root.querySelectorAll(".wipe-link")
+    const cleanups: (() => void)[] = []
+    links.forEach((link) => {
+      const bar = link.querySelector(".wipe-bar") as HTMLElement
+      if (!bar) return
+      gsap.set(bar, { xPercent: -100 })
+      const enter = () => gsap.to(bar, { xPercent: 100, duration: 0.4, ease: "power3.out" })
+      const leave = () => gsap.to(bar, { xPercent: 200, duration: 0.4, ease: "power3.out", onComplete: () => gsap.set(bar, { xPercent: -100 }) })
+      link.addEventListener("mouseenter", enter)
+      link.addEventListener("mouseleave", leave)
+      cleanups.push(() => { link.removeEventListener("mouseenter", enter); link.removeEventListener("mouseleave", leave) })
+    })
+    return () => cleanups.forEach((fn) => fn())
+  }, [trigger])
+
+  return (
+    <div ref={scope} className="flex h-full w-full flex-col items-center justify-center gap-5 bg-mesh">
+      {["Components", "Showcase", "Playground"].map((label) => (
+        <a key={label} className="wipe-link relative cursor-pointer text-xl font-bold text-zinc-100 sm:text-2xl" style={{ display: "inline-block" }}>
+          {label}
+          <span className="wipe-bar absolute left-0 bottom-0 h-0.5 w-full" style={{ background: "var(--accent-emerald)" }} />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+export function HoverImageZoomPanDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelector(".zoom-frame"), { scale: 0.85, opacity: 0, duration: 0.7, ease: "power3.out" })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const frame = root.querySelector(".zoom-frame") as HTMLElement
+    const img = root.querySelector(".zoom-img") as HTMLElement
+    if (!frame || !img) return
+    const move = (e: PointerEvent) => {
+      const r = frame.getBoundingClientRect()
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 24
+      const y = ((e.clientY - r.top) / r.height - 0.5) * 24
+      gsap.to(img, { x, y, scale: 1.2, duration: 0.6, ease: "power3.out" })
+    }
+    const leave = () => gsap.to(img, { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.out" })
+    frame.addEventListener("pointermove", move)
+    frame.addEventListener("pointerleave", leave)
+    return () => { frame.removeEventListener("pointermove", move); frame.removeEventListener("pointerleave", leave) }
+  }, [trigger])
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh p-6">
+      <div className="zoom-frame relative h-44 w-64 overflow-hidden rounded-2xl border border-border/60">
+        <div className="zoom-img absolute inset-0" style={{ background: "linear-gradient(135deg,#0ea5e9,#6366f1,#ec4899)", backgroundSize: "150% 150%" }} />
+        <div className="absolute inset-0 flex items-end p-3">
+          <span className="text-xs font-bold text-white/90">Hover me</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function HoverButtonFillDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelector(".fill-btn"), { scale: 0.8, opacity: 0, duration: 0.6, ease: "back.out(1.7)" })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const btn = root.querySelector(".fill-btn") as HTMLElement
+    if (!btn) return
+    const fill = btn.querySelector(".fill-layer") as HTMLElement
+    const label = btn.querySelector(".fill-label") as HTMLElement
+    if (!fill || !label) return
+    gsap.set(fill, { clipPath: "inset(100% 0 0 0)" })
+    const enter = () => {
+      gsap.to(fill, { clipPath: "inset(0 0 0 0)", duration: 0.4, ease: "power3.out" })
+      gsap.to(label, { color: "#0b0b0b", duration: 0.4 })
+    }
+    const leave = () => {
+      gsap.to(fill, { clipPath: "inset(100% 0 0 0)", duration: 0.4, ease: "power3.out" })
+      gsap.to(label, { color: "#fafafa", duration: 0.4 })
+    }
+    btn.addEventListener("mouseenter", enter)
+    btn.addEventListener("mouseleave", leave)
+    return () => { btn.removeEventListener("mouseenter", enter); btn.removeEventListener("mouseleave", leave) }
+  }, [trigger])
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <button className="fill-btn relative overflow-hidden rounded-xl border border-border px-6 py-3 text-sm font-bold" style={{ background: "transparent" }}>
+        <span className="fill-layer absolute inset-0" style={{ background: "var(--accent-emerald)" }} />
+        <span className="fill-label relative" style={{ color: "#fafafa" }}>Get Started</span>
+      </button>
+    </div>
+  )
+}
+
+export function ParallaxMouseSceneDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelectorAll(".p-layer"), { opacity: 0, scale: 0.9, duration: 0.6, stagger: 0.08, ease: "power3.out" })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const scene = root.querySelector(".parallax-scene") as HTMLElement
+    if (!scene) return
+    const layers = scene.querySelectorAll(".p-layer")
+    const move = (e: PointerEvent) => {
+      const r = scene.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5
+      const y = (e.clientY - r.top) / r.height - 0.5
+      layers.forEach((layer, i) => {
+        const depth = (i + 1) * 14
+        gsap.to(layer, { x: x * depth, y: y * depth, duration: 0.6, ease: "power3.out" })
+      })
+    }
+    const leave = () => gsap.to(layers, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" })
+    scene.addEventListener("pointermove", move)
+    scene.addEventListener("pointerleave", leave)
+    return () => { scene.removeEventListener("pointermove", move); scene.removeEventListener("pointerleave", leave) }
+  }, [trigger])
+
+  return (
+    <div ref={scope} className="parallax-scene relative flex h-full w-full items-center justify-center overflow-hidden bg-mesh">
+      {/* Sun (back) */}
+      <div className="p-layer absolute h-16 w-16 rounded-full" style={{ background: "radial-gradient(circle, #fbbf24, #f59e0b)", top: "18%", opacity: 0.8 }} />
+      {/* Mountains (mid-back) */}
+      <svg className="p-layer absolute bottom-0 left-0 w-full" viewBox="0 0 300 100" preserveAspectRatio="none" style={{ height: "60%", opacity: 0.5 }}>
+        <polygon points="0,100 60,40 120,100" fill="#1e293b" />
+        <polygon points="80,100 160,30 240,100" fill="#0f172a" />
+      </svg>
+      {/* Hills (mid) */}
+      <svg className="p-layer absolute bottom-0 left-0 w-full" viewBox="0 0 300 80" preserveAspectRatio="none" style={{ height: "40%", opacity: 0.7 }}>
+        <path d="M0,80 Q75,20 150,80 T300,80 L300,80 L0,80 Z" fill="#334155" />
+      </svg>
+      {/* Foreground text (front) */}
+      <div className="p-layer relative z-10 text-3xl font-black text-gradient">EXPLORE</div>
+    </div>
+  )
+}
+
+export function ParallaxLogoTiltDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelector(".logo-wrap"), { scale: 0.7, opacity: 0, duration: 0.7, ease: "back.out(1.7)" })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const logo = root.querySelector(".logo-wrap") as HTMLElement
+    if (!logo) return
+    const layers = logo.querySelectorAll(".logo-layer")
+    const move = (e: PointerEvent) => {
+      const r = logo.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5
+      const y = (e.clientY - r.top) / r.height - 0.5
+      layers.forEach((layer, i) => {
+        gsap.to(layer, { x: x * (8 + i * 6), y: y * (8 + i * 6), duration: 0.5, ease: "power3.out" })
+      })
+    }
+    const leave = () => gsap.to(layers, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.3)" })
+    logo.addEventListener("pointermove", move)
+    logo.addEventListener("pointerleave", leave)
+    return () => { logo.removeEventListener("pointermove", move); logo.removeEventListener("pointerleave", leave) }
+  }, [trigger])
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <div className="logo-wrap relative" style={{ width: 100, height: 100 }}>
+        {/* Shadow layer (back) */}
+        <div className="logo-layer absolute inset-0 flex items-center justify-center text-6xl font-black" style={{ color: "rgba(0,0,0,0.4)", filter: "blur(8px)" }}>G</div>
+        {/* Glow layer (mid) */}
+        <div className="logo-layer absolute inset-0 flex items-center justify-center text-6xl font-black" style={{ color: "var(--accent-cyan)", opacity: 0.3, filter: "blur(4px)" }}>G</div>
+        {/* Fill layer (front) */}
+        <div className="logo-layer absolute inset-0 flex items-center justify-center text-6xl font-black text-gradient">G</div>
+      </div>
+    </div>
+  )
+}

@@ -216,3 +216,88 @@ export function TextBlurStaggerDemo({ trigger }: DemoProps) {
   )
 }
 
+
+export function TextRainbowFlowDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.to(root.querySelector(".rainbow"), {
+      backgroundPosition: "200% 50%",
+      duration: 2.5,
+      ease: "none",
+      repeat: -1,
+    })
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <span
+        className="rainbow text-5xl font-black tracking-tight sm:text-6xl"
+        style={{
+          display: "inline-block",
+          background: "linear-gradient(90deg,#f43f5e,#f59e0b,#10b981,#06b6d4,#6366f1,#ec4899,#f43f5e)",
+          backgroundSize: "200% auto",
+          WebkitBackgroundClip: "text",
+          backgroundClip: "text",
+          color: "transparent",
+        }}
+      >
+        GSAP LAB
+      </span>
+    </div>
+  )
+}
+
+export function TextGlitchSplitDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2 })
+    tl.to(root.querySelector(".g-r"), { x: gsap.utils.random(-7, 7), duration: 0.07, repeat: 3, yoyo: true, ease: "steps(1)" })
+      .to(root.querySelector(".g-b"), { x: gsap.utils.random(-7, 7), duration: 0.07, repeat: 3, yoyo: true, ease: "steps(1)" }, 0)
+      .to(root.querySelector(".g-base"), { skewX: gsap.utils.random(-5, 5), duration: 0.06, yoyo: true, repeat: 1 }, 0)
+      .to(root.querySelectorAll(".g-r, .g-b"), { x: 0, duration: 0.12 }, ">")
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <div className="relative">
+        <span className="g-base relative text-5xl font-black tracking-tight text-zinc-100 sm:text-6xl" style={{ display: "inline-block" }}>
+          GLITCH
+        </span>
+        <span
+          className="g-r absolute inset-0 text-5xl font-black tracking-tight sm:text-6xl"
+          style={{ display: "inline-block", color: "#f43f5e", mixBlendMode: "screen", opacity: 0.8 }}
+        >
+          GLITCH
+        </span>
+        <span
+          className="g-b absolute inset-0 text-5xl font-black tracking-tight sm:text-6xl"
+          style={{ display: "inline-block", color: "#06b6d4", mixBlendMode: "screen", opacity: 0.8 }}
+        >
+          GLITCH
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function TextCounterRollDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const obj = { val: 0 }
+    const el = root.querySelector(".counter")!
+    gsap.to(obj, {
+      val: 2024,
+      duration: 1.8,
+      ease: "power2.out",
+      onUpdate: () => { el.textContent = Math.floor(obj.val).toLocaleString() },
+    })
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full flex-col items-center justify-center bg-mesh gap-2">
+      <span className="counter text-5xl font-black tracking-tight text-gradient sm:text-6xl" style={{ display: "inline-block" }}>
+        0
+      </span>
+      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        Animations shipped
+      </span>
+    </div>
+  )
+}

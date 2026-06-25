@@ -245,3 +245,192 @@ export function ScrollLineConnectDemo({ trigger }: DemoProps) {
 }
 
 
+
+export function ScrollRevealGridDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.fromTo(root.querySelectorAll(".grid-card"),
+      { y: 50, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: { each: 0.08, from: "start" } }
+    )
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh p-6">
+      <div className="grid grid-cols-3 gap-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="grid-card h-16 w-16 rounded-lg border border-border/60 bg-card" style={{ background: `linear-gradient(135deg, hsl(${i * 50}, 70%, 50%), hsl(${i * 50 + 40}, 70%, 40%))` }} />
+      ))}
+      </div>
+    </div>
+  )
+}
+
+export function ScrollPinnedSectionDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const steps = root.querySelectorAll(".pin-step")
+    const tl = gsap.timeline()
+    steps.forEach((step, i) => {
+      if (i > 0) tl.to(steps[i - 1], { opacity: 0, y: -20, duration: 0.4 })
+      tl.fromTo(step, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 })
+    })
+  })
+
+  return (
+    <div ref={scope} className="relative flex h-full w-full items-center justify-center overflow-hidden bg-mesh">
+      {["Step 1", "Step 2", "Step 3"].map((s, i) => (
+        <div key={i} className="pin-step absolute text-3xl font-black text-gradient" style={{ opacity: i === 0 ? 1 : 0 }}>{s}</div>
+      ))}
+    </div>
+  )
+}
+
+export function ScrollHorizontalCardsDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const track = root.querySelector(".h-track")!
+    gsap.fromTo(track, { x: 100 }, { x: -180, duration: 1.5, ease: "power2.inOut" })
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center overflow-hidden bg-mesh">
+      <div className="h-track flex gap-3 px-6">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="h-card h-32 w-24 shrink-0 rounded-xl border border-border/60" style={{ background: `linear-gradient(135deg, hsl(${i * 70}, 65%, 45%), hsl(${i * 70 + 30}, 65%, 35%))` }} />
+      ))}
+      </div>
+    </div>
+  )
+}
+
+export function ParallaxScrollHeroDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const bg = root.querySelector(".hero-bg")!
+    const content = root.querySelector(".hero-content")!
+    gsap.set(bg, { yPercent: 0 })
+    gsap.set(content, { yPercent: 0, opacity: 1 })
+    const tl = gsap.timeline()
+    tl.to(bg, { yPercent: -20, duration: 1.2, ease: "none" }, 0)
+    .to(content, { yPercent: 40, opacity: 0, duration: 1.2, ease: "none" }, 0)
+  })
+
+  return (
+    <div ref={scope} className="relative h-full w-full overflow-hidden bg-mesh">
+      <div className="hero-bg absolute inset-0" style={{ background: "linear-gradient(135deg,#0ea5e9,#6366f1,#ec4899)", backgroundSize: "200% 200%" }} />
+      <div className="hero-content absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-3xl font-black text-white sm:text-4xl">DISCOVER</span>
+        <span className="mt-2 text-[11px] font-bold uppercase tracking-widest text-white/70">Scroll to reveal</span>
+      </div>
+    </div>
+  )
+}
+
+export function ParallaxStarfieldDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const layers = root.querySelectorAll(".star-layer")
+    gsap.set(layers, { yPercent: 0 })
+    const tl = gsap.timeline()
+    layers.forEach((layer, i) => {
+      tl.to(layer, { yPercent: -(i + 1) * 25, duration: 1.5, ease: "none" }, 0)
+    })
+  })
+
+  // Generate stars per layer
+  const layerStars = [12, 18, 24]
+  return (
+    <div ref={scope} className="relative h-full w-full overflow-hidden bg-[#050507]">
+      {layerStars.map((count, li) => (
+        <div key={li} className="star-layer absolute inset-0">
+          {Array.from({ length: count }).map((_, i) => {
+            const size = (li + 1) * 1.5
+            return (
+              <div
+                key={i}
+                className="absolute rounded-full bg-white"
+                style={{
+                  width: size,
+                  height: size,
+                  left: `${(i * 37 + li * 13) % 100}%`,
+                  top: `${(i * 53 + li * 23) % 100}%`,
+                  opacity: 0.3 + li * 0.25,
+                }}
+              />
+            )
+          })}
+        </div>
+      ))}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-2xl font-black text-white/80">COSMOS</span>
+      </div>
+    </div>
+  )
+}
+
+export function ParallaxCardStackDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const cards = root.querySelectorAll(".stack-card")
+    gsap.fromTo(cards,
+      { y: 80, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, stagger: 0.15, ease: "power3.out" }
+    )
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <div className="relative" style={{ width: 200, height: 160 }}>
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div
+          key={i}
+          className="stack-card absolute rounded-2xl border border-border/60 shadow-lg"
+          style={{
+            width: 160,
+            height: 110,
+            left: i * 20,
+            top: i * 18,
+            background: `linear-gradient(135deg, hsl(${i * 80 + 180}, 60%, 45%), hsl(${i * 80 + 210}, 60%, 35%))`,
+            zIndex: i,
+          }}
+        />
+      ))}
+      </div>
+    </div>
+  )
+}
+
+export function ParallaxVelocityBlurDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const layers = root.querySelectorAll(".v-layer")
+    gsap.set(layers, { y: 0, filter: "blur(0px)" })
+    // Simulate a fast scroll past: smear then settle
+    const tl = gsap.timeline()
+    tl.to(layers, {
+      y: (i) => -(i + 1) * 30,
+      filter: (i) => `blur(${(i + 1) * 3}px)`,
+      duration: 0.3,
+      ease: "power2.out",
+    })
+    .to(layers, {
+      y: 0,
+      filter: "blur(0px)",
+      duration: 0.6,
+      ease: "power3.out",
+    })
+  })
+
+  return (
+    <div ref={scope} className="relative flex h-full w-full items-center justify-center overflow-hidden bg-mesh">
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="v-layer absolute rounded-2xl border border-border/40"
+          style={{
+            width: 180 - i * 30,
+            height: 110 - i * 15,
+            background: `linear-gradient(135deg, hsl(${i * 90 + 200}, 55%, 45%), hsl(${i * 90 + 240}, 55%, 35%))`,
+            opacity: 0.85 - i * 0.15,
+            zIndex: 3 - i,
+          }}
+        />
+      ))}
+      <span className="relative z-10 text-xl font-black text-white/90">Fast scroll</span>
+    </div>
+  )
+}

@@ -17,14 +17,17 @@ export function useCopyHistory() {
   const [history, setHistory] = useState<HistoryItem[]>([])
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("css_effects_copy_history")
-      if (stored) {
-        setHistory(JSON.parse(stored))
+    const frame = requestAnimationFrame(() => {
+      try {
+        const stored = localStorage.getItem("css_effects_copy_history")
+        if (stored) {
+          setHistory(JSON.parse(stored))
+        }
+      } catch (e) {
+        // ignore
       }
-    } catch (e) {
-      // ignore
-    }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [])
 
   const push = useCallback((item: HistoryItem) => {

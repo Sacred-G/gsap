@@ -167,6 +167,9 @@ export const previews: Record<string, ComponentType> = {
   "hybrid/three-d-snake": dynamic(() =>
     import("./hybrid/three-d-snake.preview").then((m) => m.ThreeDSnakePreview),
   ),
+  "hybrid/particle-sphere": dynamic(() =>
+    import("./hybrid/particle-sphere.preview").then((m) => m.ParticleSpherePreview),
+  ),
   "screen-transitions/pixelate": dynamic(() =>
     import("./screen-transitions/pixelate-transition.preview").then((m) => m.PixelateTransitionPreview),
   ),

@@ -319,3 +319,64 @@ export function SvgWaterDisplacementDemo({ trigger }: DemoProps) {
 
 
 
+
+export function SvgCheckmarkDrawDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const circle = root.querySelector(".check-circle") as SVGGeometryElement
+    const tick = root.querySelector(".check-tick") as SVGGeometryElement
+    const group = root.querySelector(".check-group") as Element
+
+    const lenC = circle.getTotalLength()
+    const lenT = tick.getTotalLength()
+
+    gsap.set(circle, { strokeDasharray: lenC, strokeDashoffset: lenC })
+    gsap.set(tick, { strokeDasharray: lenT, strokeDashoffset: lenT })
+    gsap.set(group, { scale: 0.8 })
+
+    const tl = gsap.timeline()
+    tl.to(circle, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" })
+    .to(tick, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, "-=0.1")
+    .to(group, { scale: 1.15, duration: 0.3, ease: "elastic.out(1, 0.5)" }, "-=0.05")
+    .to(group, { scale: 1, duration: 0.2 })
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh">
+      <svg viewBox="0 0 100 100" className="h-32 w-32">
+        <g className="check-group" style={{ transformOrigin: "50% 50%" }}>
+          <circle className="check-circle" cx="50" cy="50" r="40" fill="none" stroke="var(--accent-emerald)" strokeWidth="4" strokeLinecap="round" />
+          <path className="check-tick" d="M32 52 L45 64 L68 38" fill="none" stroke="var(--accent-emerald)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+export function SvgCircularProgressDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const ring = root.querySelector(".prog-ring") as SVGGeometryElement
+    const label = root.querySelector(".prog-label")!
+    const len = ring.getTotalLength()
+
+    gsap.set(ring, { strokeDasharray: len, strokeDashoffset: len })
+
+    const obj = { val: 0 }
+    gsap.to(ring, { strokeDashoffset: len * 0.25, duration: 1.4, ease: "power2.inOut" })
+    gsap.to(obj, {
+      val: 75,
+      duration: 1.4,
+      ease: "power2.inOut",
+      onUpdate: () => { label.textContent = Math.floor(obj.val) + "%" },
+    })
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full flex-col items-center justify-center bg-mesh gap-3">
+      <svg viewBox="0 0 100 100" className="h-32 w-32 -rotate-90">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
+        <circle className="prog-ring" cx="50" cy="50" r="42" fill="none" stroke="var(--accent-cyan)" strokeWidth="6" strokeLinecap="round" />
+      </svg>
+      <span className="prog-label text-xl font-black text-gradient absolute">0%</span>
+    </div>
+  )
+}

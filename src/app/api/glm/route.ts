@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 // Allow long-running generations (GLM "thinking" can take several minutes).
-export const maxDuration = 800;
+// NOTE: Vercel caps maxDuration at 300s on the Hobby plan (60s default). Raise
+// this only if the project is on Pro/Enterprise, which allow up to 800s.
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   try {
@@ -14,7 +16,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { model = "glm-5.2", messages, temperature = 0.5, response_format } = body;
+    const { model = "glm-5.2", messages, temperature = 0.5, response_format, stream = false } = body;
 
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json(
@@ -71,6 +73,16 @@ export async function POST(req: Request) {
         },
         { status: response.status }
       );
+    }
+
+    if (stream) {
+      return new Response(response.body, {
+        headers: {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache",
+          "Connection": "keep-alive",
+        },
+      });
     }
 
     // Accumulate the SSE stream into the final assistant message so the client

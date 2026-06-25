@@ -6,8 +6,8 @@ import gsap from "gsap"
 import { Sparkles, ArrowDown, Copy, Zap } from "lucide-react"
 
 const STATS = [
-  { value: "60+", label: "Components" },
-  { value: "10", label: "Categories" },
+  { value: "70+", label: "GSAP Effects" },
+  { value: "9", label: "Categories" },
   { value: "Monaco", label: "Live Playground" },
   { value: "Labs", label: "Easing & Physics" },
 ]

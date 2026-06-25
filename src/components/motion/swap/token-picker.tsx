@@ -33,9 +33,16 @@ export function TokenPicker({
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setQ("");
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
-    setQ("");
     requestAnimationFrame(() =>
       inputRef.current?.focus({ preventScroll: true }),
     );

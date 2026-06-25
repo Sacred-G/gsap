@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from "react"
-import { RotateCw, Code2, Code as CodeIcon, Maximize2, Sparkles } from "lucide-react"
+import { RotateCw, Code2, Code as CodeIcon, Maximize2, Sparkles, Wand2 } from "lucide-react"
+import Link from "next/link"
 import { cn } from "@/lib/utils"
 import type { Effect } from "@/lib/effects"
 import { usePromptCart } from "@/hooks/use-prompt-cart"
@@ -76,6 +77,9 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
   const Demo = DEMO_MAP[effect.id]
   const accent = CATEGORY_ACCENT[effect.category]
   const difficultyLevel = effect.difficulty === "Easy" ? 1 : effect.difficulty === "Medium" ? 2 : 3
+
+  const remixPrompt = `Remix the "${effect.title}" GSAP effect (${effect.category} category). Here is the original implementation:\n\n\`\`\`javascript\n${effect.code}\n\`\`\`\n\nImprove it: make the visuals more premium, the motion more polished, and the code production-ready. Keep it as a self-contained React component using GSAP.`
+  const remixHref = `/chat?mode=artifact&prompt=${encodeURIComponent(remixPrompt)}&autoSend=true`
 
   const replay = (e?: React.MouseEvent) => {
     e?.stopPropagation()
@@ -232,6 +236,15 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
               Details
             </button>
           )}
+          <Link
+            href={remixHref}
+            onClick={(e) => e.stopPropagation()}
+            title="Remix this effect in the AI Copilot"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-cyan)]/15 px-3 py-1.5 text-xs font-bold text-[var(--accent-cyan)] transition-colors hover:bg-[var(--accent-cyan)]/25 border border-[var(--accent-cyan)]/30"
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            Remix
+          </Link>
         </div>
 
         {/* Code panel */}

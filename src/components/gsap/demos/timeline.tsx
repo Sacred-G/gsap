@@ -112,3 +112,69 @@ export function EntranceElasticBounceDemo({ trigger }: DemoProps) {
     </div>
   )
 }
+
+export function TimelinePreloaderDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const obj = { val: 0 }
+    const count = root.querySelector(".pre-count")!
+    const bar = root.querySelector(".pre-bar")!
+    const overlay = root.querySelector(".pre-overlay")!
+    const content = root.querySelector(".pre-content")!
+
+    const tl = gsap.timeline()
+    tl.set(overlay, { yPercent: 0 })
+    .set(bar, { scaleX: 0 })
+    .set(content, { opacity: 0, y: 20 })
+
+    tl.to(obj, {
+      val: 100, duration: 1.5, ease: "power2.inOut",
+      onUpdate: () => { count.textContent = Math.floor(obj.val).toString() },
+    })
+    .to(bar, { scaleX: 1, duration: 1.5, ease: "power2.inOut" }, 0)
+    .to(overlay, { yPercent: -100, duration: 0.6, ease: "power4.inOut" })
+    .to(content, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "-=0.2")
+  })
+
+  return (
+    <div ref={scope} className="relative flex h-full w-full items-center justify-center overflow-hidden bg-mesh">
+      <div className="pre-overlay absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0b0b0f]">
+        <span className="pre-count text-5xl font-black text-gradient">0</span>
+        <div className="mt-4 h-1 w-40 overflow-hidden rounded-full bg-zinc-800">
+          <div className="pre-bar h-full w-full origin-left" style={{ background: "var(--accent-emerald)" }} />
+        </div>
+      </div>
+      <span className="pre-content text-2xl font-bold text-zinc-200">Loaded</span>
+    </div>
+  )
+}
+
+export function TimelineStaggerCardsDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const cards = root.querySelectorAll(".deal-card")
+    gsap.set(cards, { x: 0, y: 0, rotation: 0, opacity: 0 })
+
+    const tl = gsap.timeline()
+    tl.to(cards, { opacity: 1, duration: 0.3, stagger: { each: 0.1 }, ease: "back.out(1.7)" })
+    .to(cards, {
+      x: (i) => (i - 2) * 80,
+      rotation: (i) => (i - 2) * 5,
+      duration: 0.5,
+      stagger: 0.08,
+      ease: "power3.out",
+    }, "-=0.15")
+  })
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh perspective-[1000px]">
+      <div className="relative" style={{ transformStyle: "preserve-3d" }}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div
+          key={i}
+          className="deal-card absolute h-28 w-20 rounded-xl border border-border/60 shadow-lg"
+          style={{ background: `linear-gradient(135deg, hsl(${i * 50}, 60%, 45%), hsl(${i * 50 + 30}, 60%, 35%))` }}
+        />
+      ))}
+      </div>
+    </div>
+  )
+}

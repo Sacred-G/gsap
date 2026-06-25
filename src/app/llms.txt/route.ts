@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server"
-import { EFFECTS } from "@/lib/effects"
+import { EFFECTS, CATEGORIES } from "@/lib/effects"
 
 export async function GET() {
+  const cats = CATEGORIES.filter((c) => c.id !== "All").map((c) => c.label)
   let content = `# GSAP Effects Library
 
-This is a live library of copy-pasteable, premium GSAP animations designed for modern web apps. It features effects in Text, Hover, ScrollTrigger, SVG, 3D, MotionPath, and Advanced categories.
+This is a live library of ${EFFECTS.length} copy-pasteable, premium GSAP animations designed for modern web apps. It features effects across ${cats.length} categories: ${cats.join(", ")}.
 
 `
 

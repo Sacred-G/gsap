@@ -318,3 +318,77 @@ export function ThreeDLayeredGlassStackDemo({ trigger }: DemoProps) {
 }
 
 
+
+export function ThreeDTiltPortfolioDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    gsap.from(root.querySelector(".tilt-card"), { rotateY: -30, opacity: 0, duration: 0.8, ease: "power3.out" })
+  })
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const card = root.querySelector(".tilt-card") as HTMLElement
+    const layers = root.querySelectorAll(".tilt-layer")
+    if (!card) return
+    const move = (e: PointerEvent) => {
+      const r = card.getBoundingClientRect()
+      const px = (e.clientX - r.left) / r.width - 0.5
+      const py = (e.clientY - r.top) / r.height - 0.5
+      gsap.to(card, { rotateY: px * 18, rotateX: -py * 18, duration: 0.4, ease: "power2.out", transformPerspective: 800 })
+      layers.forEach((l, i) => {
+        gsap.to(l, { x: px * (8 + i * 6), y: py * (8 + i * 6), duration: 0.4 })
+      })
+    }
+    const leave = () => {
+      gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.6, ease: "power3.out" })
+      gsap.to(layers, { x: 0, y: 0, duration: 0.6 })
+    }
+    card.addEventListener("pointermove", move)
+    card.addEventListener("pointerleave", leave)
+    return () => { card.removeEventListener("pointermove", move); card.removeEventListener("pointerleave", leave) }
+  }, [trigger])
+
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh" style={{ perspective: 800 }}>
+      <div className="tilt-card relative h-40 w-56 rounded-2xl border border-border/60 bg-card p-5" style={{ transformStyle: "preserve-3d" }}>
+        <div className="tilt-layer absolute right-3 top-3 rounded-full bg-[var(--accent-cyan)]/20 px-2 py-0.5 text-[9px] font-bold text-[var(--accent-cyan)]">PRO</div>
+        <div className="tilt-layer absolute left-5 top-5 h-12 w-12 rounded-xl" style={{ background: "linear-gradient(135deg,#0ea5e9,#6366f1)" }} />
+        <div className="tilt-layer absolute bottom-5 left-5 right-5">
+          <div className="text-sm font-bold text-zinc-100">Portfolio</div>
+          <div className="text-[10px] text-muted-foreground">Hover to tilt</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ThreeDRotateGalleryDemo({ trigger }: DemoProps) {
+  const scope = useDemo(trigger, (root) => {
+    const cyl = root.querySelector(".cylinder")!
+    gsap.to(cyl, { rotationY: 360, duration: 12, ease: "none", repeat: -1 })
+  })
+
+  const N = 6
+  const radius = 90
+  return (
+    <div ref={scope} className="flex h-full w-full items-center justify-center bg-mesh" style={{ perspective: 600 }}>
+      <div className="cylinder relative" style={{ transformStyle: "preserve-3d", width: 80, height: 100 }}>
+      {Array.from({ length: N }).map((_, i) => {
+        const angle = (i / N) * 360
+        return (
+          <div
+            key={i}
+            className="absolute h-24 w-16 rounded-xl border border-border/60"
+            style={{
+              background: `linear-gradient(135deg, hsl(${i * 60}, 60%, 45%), hsl(${i * 60 + 30}, 60%, 35%))`,
+              transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+              left: 0,
+              top: 0,
+            }}
+          />
+        )
+      })}
+      </div>
+    </div>
+  )
+}

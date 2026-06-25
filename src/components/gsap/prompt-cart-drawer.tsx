@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from "react"
-import { Sparkles, Trash2, X, Clipboard, Check, Activity, MessageSquarePlus } from "lucide-react"
+import { Sparkles, Trash2, X, Clipboard, Check, Activity, MessageSquarePlus, Code2, Wrench } from "lucide-react"
 import { usePromptCart, type CartItem } from "@/hooks/use-prompt-cart"
 import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
@@ -306,6 +306,35 @@ ${requirements.trim() ? `## CUSTOM MODIFICATIONS & NOTES:\n* ${requirements.trim
                   placeholder="e.g. Change colors to purple theme, trigger animations on hover of parent containers, add subheadings..."
                   className="w-full min-h-[70px] bg-zinc-950 border border-white/5 rounded-xl px-3 py-2 text-xs text-zinc-300 placeholder-zinc-600 focus:outline-none focus:border-cyan-500/50 resize-none font-medium"
                 />
+              </div>
+
+              {/* Workspace Creators panel */}
+              <div className="flex flex-col gap-1.5 pt-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Workspace Creators</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      const prompt = compilePrompt();
+                      window.open(`/chat?mode=artifact&autoSend=true&prompt=${encodeURIComponent(prompt)}`, '_blank');
+                    }}
+                    className="h-9 bg-cyan-950/45 hover:bg-cyan-950/80 text-cyan-400 border border-cyan-500/20 font-bold text-[10px] uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
+                  >
+                    <Code2 className="h-3.5 w-3.5" />
+                    Artifact Creator
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      const prompt = compilePrompt();
+                      window.open(`/chat?mode=skill&autoSend=true&prompt=${encodeURIComponent(prompt)}`, '_blank');
+                    }}
+                    className="h-9 bg-purple-950/45 hover:bg-purple-950/80 text-purple-400 border border-purple-500/20 font-bold text-[10px] uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
+                  >
+                    <Wrench className="h-3.5 w-3.5" />
+                    Skill Creator
+                  </Button>
+                </div>
               </div>
 
               {/* Action Button */}
