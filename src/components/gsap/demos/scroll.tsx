@@ -292,9 +292,9 @@ export function ScrollHorizontalCardsDemo({ trigger }: DemoProps) {
 
   return (
     <div ref={scope} className="flex h-full w-full items-center overflow-hidden bg-mesh">
-      <div className="h-track flex gap-3 px-6">
+      <div className="h-track flex items-center gap-3 px-6">
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="h-card h-32 w-24 shrink-0 rounded-xl border border-border/60" style={{ background: `linear-gradient(135deg, hsl(${i * 70}, 65%, 45%), hsl(${i * 70 + 30}, 65%, 35%))` }} />
+        <div key={i} className="h-card h-36 w-28 shrink-0 rounded-xl border border-border/60" style={{ background: `linear-gradient(135deg, hsl(${i * 70}, 65%, 45%), hsl(${i * 70 + 30}, 65%, 35%))` }} />
       ))}
       </div>
     </div>

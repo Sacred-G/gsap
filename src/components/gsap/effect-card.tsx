@@ -89,13 +89,13 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 ring-1 ring-transparent",
+        "group relative flex flex-col overflow-hidden rounded-[1.65rem] border border-border/70 bg-card/80 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 ring-1 ring-transparent hover:border-foreground/15",
         ACCENT_RING[accent],
         ACCENT_GLOW[accent]
       )}
     >
       {/* Preview */}
-      <div className="relative h-52 w-full overflow-hidden border-b border-border/60 sm:h-56">
+      <div className="relative h-52 w-full overflow-hidden border-b border-border/60 bg-background/60 sm:h-56">
         {Demo ? <Demo trigger={trigger} /> : null}
 
         {/* Click-to-expand overlay (sits below the control buttons) */}
@@ -104,7 +104,7 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
             type="button"
             onClick={() => onOpen(effect)}
             aria-label={`Open ${effect.title} in fullscreen`}
-            className="absolute inset-0 z-[5] flex items-end justify-center pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
+            className="absolute inset-0 z-[5] flex items-end justify-center bg-gradient-to-t from-background/45 via-transparent to-transparent pb-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100"
           >
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/85 px-3 py-1.5 text-[11px] font-semibold text-foreground backdrop-blur-sm shadow-lg">
               <Maximize2 className="h-3 w-3" />
@@ -135,12 +135,12 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
         <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
           <StarButton
             id={effect.id}
-            className="border border-border/60 bg-background/70 backdrop-blur-sm hover:bg-background"
+            className="border border-border/70 bg-background/75 shadow-sm backdrop-blur-xl hover:bg-background"
           />
           <button
             type="button"
             onClick={replay}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-background"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/70 bg-background/75 text-foreground shadow-sm backdrop-blur-xl transition-all hover:scale-110 hover:bg-background"
             aria-label="Replay animation"
             title="Replay"
           >
@@ -180,7 +180,7 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
           {effect.tags.map((t) => (
             <span
               key={t}
-              className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+              className="rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
             >
               {t}
             </span>
@@ -188,11 +188,11 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
         </div>
 
         {/* Action bar */}
-        <div className="flex items-center gap-2 border-t border-border/60 pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
           <button
             type="button"
             onClick={replay}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-secondary/70"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-secondary/70"
           >
             <RotateCw className="h-3.5 w-3.5" />
             Replay
@@ -204,7 +204,7 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
               setCodeOpen((o) => !o)
             }}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+              "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors",
               codeOpen
                 ? "bg-foreground text-background"
                 : "bg-secondary text-secondary-foreground hover:bg-secondary/70"
@@ -217,7 +217,7 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
             type="button"
             onClick={toggleCart}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-200",
+              "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200",
               isInCart
                 ? "bg-cyan-950/80 text-cyan-400 border border-cyan-800/40 hover:bg-cyan-900/50"
                 : "bg-secondary text-secondary-foreground hover:bg-secondary/70"
@@ -230,7 +230,7 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
             <button
               type="button"
               onClick={() => onOpen(effect)}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
             >
               <Maximize2 className="h-3.5 w-3.5" />
               Details
@@ -240,7 +240,7 @@ export function EffectCard({ effect, onOpen }: EffectCardProps) {
             href={remixHref}
             onClick={(e) => e.stopPropagation()}
             title="Remix this effect in the AI Copilot"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-cyan)]/15 px-3 py-1.5 text-xs font-bold text-[var(--accent-cyan)] transition-colors hover:bg-[var(--accent-cyan)]/25 border border-[var(--accent-cyan)]/30"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-cyan)]/15 px-3 py-1.5 text-xs font-bold text-[var(--accent-cyan)] transition-colors hover:bg-[var(--accent-cyan)]/25 border border-[var(--accent-cyan)]/30"
           >
             <Wand2 className="h-3.5 w-3.5" />
             Remix

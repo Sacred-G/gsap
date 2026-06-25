@@ -20,16 +20,31 @@ A premium, interactive playground and development catalog for high-performance f
 ## ⚡ Core Features
 
 ### 🌌 Visual Effects Catalog
+
+<p align="center">
+  <img src="public/screenshots/catalog.png" alt="Visual Effects Catalog" width="800" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);" />
+</p>
+
 - **Interactive Demos**: High-fidelity examples of scroll-driven animations, mouse-magnetic hover overlays, SVG vector morphing, custom text split reveals, and 3D floating canvas elements.
 - **Three.js Particle Sphere**: Interactive 3D particle systems responding to cursor coordinates with a glassmorphic React controller card.
 
 ### 🎭 AI Chat Workspace (AI Copilot)
+
+<p align="center">
+  <img src="public/screenshots/chat-workspace.png" alt="AI Chat Workspace" width="800" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);" />
+</p>
+
 - **Artifact Creator**: Live execution playground for React component and standalone HTML templates. Features client-side Babel transpile compilation and CDN dependency resolution.
 - **GSAP Scrubber Sync**: Seamless GSDevTools timeline binder allowing play, pause, speed scales, and seek tracking for sandbox animations.
 - **Prompt Creator**: Synthesizes and edits markdown prompts, AI guidelines, and `.cursorrules` configurations.
 - **Skill Creator**: Designs and structures multi-file agent skills (with Python scripts, reference briefs, and YAML descriptors).
 
 ### 🛠️ Developer Playground
+
+<p align="center">
+  <img src="public/screenshots/playground.png" alt="Developer Playground" width="800" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);" />
+</p>
+
 - **Monaco Playground**: Multi-tab live editor supporting full HTML, CSS, and JS compilation with full undo/redo state preservation and detailed auto-comment generation.
 - **Full History Persist**: Secure user authorization (NextAuth) and database storage (SQLite + Prisma) to save conversations and versioned copy history logs.
 

@@ -250,19 +250,19 @@ export default function Home() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <ScrollProgress />
 
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border/60 glass">
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-2xl supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <a href="#top" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background shadow-[0_12px_30px_-18px_var(--foreground)]">
               <Zap className="h-5 w-5" />
             </span>
             <div className="flex flex-col leading-none">
-              <span className="text-sm font-black tracking-tight">GSAP Effects</span>
-              <span className="text-[10px] font-medium text-muted-foreground">live demo library</span>
+              <span className="text-sm font-black tracking-[-0.02em]">GSAP Effects</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">motion library</span>
             </div>
           </a>
           <nav className="hidden items-center gap-1 md:flex">
@@ -289,7 +289,7 @@ export default function Home() {
             </Link>
             <Link href="/playground" className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--accent-cyan)] transition-colors hover:bg-muted hover:text-[var(--accent-cyan)] flex items-center gap-1">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-450 opacity-75"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
               </span>
               Playground
@@ -342,18 +342,19 @@ export default function Home() {
         <PinnedShowcase />
 
         {/* Library */}
-        <section id="library" className="mx-auto max-w-7xl px-6 py-16">
+        <section id="library" className="relative mx-auto max-w-7xl px-6 py-20">
+          <div className="pointer-events-none absolute inset-x-6 top-10 -z-10 h-64 rounded-[3rem] bg-gradient-to-br from-[var(--accent-emerald)]/8 via-[var(--accent-cyan)]/8 to-transparent blur-3xl" />
           {/* Section heading */}
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground shadow-sm backdrop-blur-xl">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-emerald)]" />
-                The Library
+                Effect registry
               </div>
-              <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
-                Browse every effect
+              <h2 className="text-3xl font-black tracking-[-0.03em] sm:text-5xl">
+                Browse every production pattern.
               </h2>
-              <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
                 Filter by category, difficulty or keyword. Each card runs a live preview — star your
                 favorites, expand any demo, then copy the code.
               </p>
@@ -361,7 +362,7 @@ export default function Home() {
           </div>
 
           {/* Filter bar */}
-          <div id="categories" className="mb-8 space-y-4">
+          <div id="categories" className="mb-8 space-y-4 rounded-[1.75rem] border border-border/70 bg-card/75 p-4 shadow-sm backdrop-blur-xl">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               {/* Category chips */}
               <div className="scrollbar-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -375,8 +376,8 @@ export default function Home() {
                       className={cn(
                         "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all",
                         isActive
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                          ? "border-foreground bg-foreground text-background shadow-sm"
+                          : "border-border bg-background/55 text-muted-foreground hover:border-foreground/35 hover:bg-background hover:text-foreground"
                       )}
                     >
                       <span className="text-[11px] opacity-70">{c.icon}</span>
@@ -403,7 +404,7 @@ export default function Home() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search effects…  (press /)"
-                    className="h-9 w-full rounded-full border-border bg-card pl-9 pr-9 text-sm sm:w-64"
+                    className="h-9 w-full rounded-full border-border bg-background/70 pl-9 pr-9 text-sm shadow-sm sm:w-64"
                   />
                   {query && (
                     <button
@@ -424,7 +425,7 @@ export default function Home() {
                         "rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
                         diff === d
                           ? "border-[var(--accent-amber)] bg-[var(--accent-amber)]/15 text-[var(--accent-amber)]"
-                          : "border-border bg-card text-muted-foreground hover:text-foreground"
+                          : "border-border bg-background/55 text-muted-foreground hover:bg-background hover:text-foreground"
                       )}
                     >
                       {d}
@@ -435,7 +436,7 @@ export default function Home() {
                 <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
                   <SelectTrigger
                     aria-label="Sort effects"
-                    className="h-9 w-[150px] shrink-0 rounded-full border-border bg-card text-sm font-semibold"
+                    className="h-9 w-[150px] shrink-0 rounded-full border-border bg-background/70 text-sm font-semibold shadow-sm"
                   >
                     <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-muted-foreground" />
                     <SelectValue />
@@ -452,7 +453,7 @@ export default function Home() {
             </div>
 
             {/* Result count + favorites toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border/60 py-2.5 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs text-muted-foreground">
               <span>
                 Showing <span className="font-bold text-foreground">{filtered.length}</span> of{" "}
                 {EFFECTS.length} effects
@@ -539,7 +540,7 @@ export default function Home() {
                   <button
                     key={effect.id}
                     onClick={() => setActive(effect)}
-                    className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-border/80 hover:shadow-md"
+                    className="group flex flex-col gap-2 rounded-2xl border border-border/70 bg-card/75 p-4 text-left shadow-sm backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-md"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground/60">
@@ -569,7 +570,7 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-24 text-center">
+            <div className="flex flex-col items-center justify-center rounded-[1.75rem] border border-dashed border-border bg-card/50 py-24 text-center">
               <div className="text-4xl">{favOnly && favCount === 0 ? "★" : "🔍"}</div>
               <h3 className="mt-3 text-lg font-bold">
                 {favOnly && favCount === 0 ? "No favorites yet" : "No effects found"}
@@ -592,25 +593,25 @@ export default function Home() {
         </section>
 
         {/* About / how to use */}
-        <section id="about" className="border-t border-border/60 bg-card/30">
+        <section id="about" className="border-t border-border/70 bg-card/35">
           <div className="mx-auto max-w-7xl px-6 py-16">
             <div className="grid gap-8 lg:grid-cols-3">
               <div className="lg:col-span-1">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/60 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-amber)]" />
                   How it works
                 </div>
-                <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
+                <h2 className="text-3xl font-black tracking-[-0.03em] sm:text-5xl">
                   See it run. <br /> Copy the code.
                 </h2>
-                <p className="mt-3 text-sm text-muted-foreground">
+                <p className="mt-4 text-sm leading-6 text-muted-foreground">
                   Four steps from inspiration to implementation — no setup, no boilerplate.
                 </p>
               </div>
               <div className="grid gap-5 sm:grid-cols-2 lg:col-span-2">
                 {STEPS.map((s, i) => (
-                  <div key={i} className="rounded-2xl border border-border/60 bg-card p-5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-foreground text-background text-sm font-black">
+                  <div key={i} className="rounded-3xl border border-border/70 bg-background/55 p-5 shadow-sm backdrop-blur-xl">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background text-sm font-black shadow-sm">
                       {i + 1}
                     </div>
                     <h3 className="mt-3 text-sm font-bold">{s.title}</h3>
@@ -621,17 +622,17 @@ export default function Home() {
             </div>
 
             {/* Getting started code */}
-            <div className="mt-10 rounded-2xl border border-border/60 bg-card p-6">
+            <div className="mt-10 overflow-hidden rounded-3xl border border-border/70 bg-background/60 p-6 shadow-sm backdrop-blur-xl">
               <h3 className="text-sm font-bold">Quick start</h3>
               <p className="mt-1 text-[13px] text-muted-foreground">
                 Install GSAP, register any plugins you need, then paste a snippet from any card.
               </p>
-              <pre className="scrollbar-thin mt-4 overflow-x-auto rounded-xl bg-muted/40 p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
+              <pre className="scrollbar-thin mt-4 overflow-x-auto rounded-2xl border border-border/60 bg-muted/40 p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
 {`npm install gsap
 # or
 bun add gsap`}
               </pre>
-              <pre className="scrollbar-thin mt-3 overflow-x-auto rounded-xl bg-muted/40 p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
+              <pre className="scrollbar-thin mt-3 overflow-x-auto rounded-2xl border border-border/60 bg-muted/40 p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
 {`import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
@@ -649,18 +650,18 @@ gsap.from(".fade-up", {
       </main>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-border/60 bg-card/40">
+      <footer className="mt-auto border-t border-border/70 bg-card/45">
         <div className="mx-auto max-w-7xl px-6 py-12">
           {/* Top: brand + stats + nav */}
           <div className="grid gap-8 md:grid-cols-3">
             {/* Brand */}
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-background shadow-sm">
                   <Zap className="h-4 w-4" />
                 </span>
                 <div className="leading-none">
-                  <div className="text-sm font-black">GSAP Effect Library</div>
+                  <div className="text-sm font-black tracking-[-0.02em]">GSAP Effect Library</div>
                   <div className="text-[11px] text-muted-foreground">
                     Live demos & copyable code · built with Next.js & GreenSock
                   </div>
@@ -674,16 +675,16 @@ gsap.from(".fade-up", {
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
-                <div className="text-xl font-black text-gradient">{EFFECTS.length}</div>
+              <div className="rounded-2xl border border-border/70 bg-background/50 p-3 text-center shadow-sm backdrop-blur-xl">
+                <div className="text-xl font-black text-foreground">{EFFECTS.length}</div>
                 <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Effects</div>
               </div>
-              <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
-                <div className="text-xl font-black text-gradient">{CATEGORY_COUNT}</div>
+              <div className="rounded-2xl border border-border/70 bg-background/50 p-3 text-center shadow-sm backdrop-blur-xl">
+                <div className="text-xl font-black text-foreground">{CATEGORY_COUNT}</div>
                 <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Categories</div>
               </div>
-              <div className="rounded-xl border border-border/60 bg-card/60 p-3 text-center">
-                <div className="text-xl font-black text-gradient">12+</div>
+              <div className="rounded-2xl border border-border/70 bg-background/50 p-3 text-center shadow-sm backdrop-blur-xl">
+                <div className="text-xl font-black text-foreground">12+</div>
                 <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Plugins</div>
               </div>
             </div>
@@ -708,7 +709,7 @@ gsap.from(".fade-up", {
               <div className="mt-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Plugins used</div>
               <div className="flex flex-wrap gap-1.5">
                 {["ScrollTrigger", "SplitText", "Flip", "MorphSVG", "DrawSVG", "Draggable", "Observer", "CustomEase", "MotionPath", "Inertia", "ScrambleText", "Text"].map((p) => (
-                  <span key={p} className="rounded-md border border-border/60 bg-card/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  <span key={p} className="rounded-md border border-border/70 bg-background/45 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                     {p}
                   </span>
                 ))}

@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { RotateCw, Maximize2, Share2, Check, ChevronLeft, ChevronRight, Sparkles, Wand2 } from "lucide-react"
+import { RotateCw, Maximize2, Share2, Check, ChevronLeft, ChevronRight, Sparkles, Wand2, Monitor, Smartphone } from "lucide-react"
 import Link from "next/link"
 import type { Effect } from "@/lib/effects"
 import { usePromptCart } from "@/hooks/use-prompt-cart"
@@ -54,6 +54,7 @@ export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasP
   const [trigger, setTrigger] = useState(0)
   const [shared, setShared] = useState(false)
   const [codeTab, setCodeTab] = useState<"gsap" | "framer" | "css">("gsap")
+  const [isMobileView, setIsMobileView] = useState(false)
   const { addItem, removeItem, hasItem } = usePromptCart()
   
   const isInCart = effect ? hasItem(effect.id) : false
@@ -86,6 +87,7 @@ export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasP
     setPrevOpen(open)
     if (open) {
       setCodeTab("gsap")
+      setIsMobileView(false)
     }
   }
 
@@ -137,8 +139,37 @@ export function EffectDetailModal({ effect, open, onOpenChange, onNavigate, hasP
       <DialogContent className="scrollbar-thin max-h-[92vh] max-w-3xl overflow-y-auto border-border bg-card p-0 sm:rounded-3xl">
         {/* Big live preview */}
         <div className="relative h-64 w-full overflow-hidden rounded-t-3xl border-b border-border/60 sm:h-80">
-          {Demo ? <Demo trigger={trigger} /> : null}
-          <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5">
+          <div className="absolute inset-0 flex items-center justify-center bg-muted/10">
+            <div
+              className={cn(
+                "h-full w-full transition-all duration-300 relative",
+                isMobileView
+                  ? "max-w-[375px] border-x border-border bg-background shadow-[0_0_40px_rgba(0,0,0,0.3)]"
+                  : "max-w-full"
+              )}
+            >
+              {Demo ? <Demo trigger={trigger} /> : null}
+              {isMobileView && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center">
+                  <div className="h-1.5 w-24 rounded-full bg-foreground/20" />
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="absolute right-3 top-3 z-30 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsMobileView((v) => !v)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-background/80 text-foreground backdrop-blur-sm transition-all hover:scale-110 hover:bg-background"
+              title={isMobileView ? "Switch to Desktop view" : "Switch to Mobile view"}
+              aria-label={isMobileView ? "Desktop view" : "Mobile view"}
+            >
+              {isMobileView ? (
+                <Monitor className="h-4 w-4" />
+              ) : (
+                <Smartphone className="h-4 w-4" />
+              )}
+            </button>
             <button
               type="button"
               onClick={toggleCart}
