@@ -282,6 +282,27 @@ export const registry: CategoryEntry[] = [
         file: "components/motion/drawer.tsx",
         badge: "new",
       },
+      {
+        slug: "spotlight-card",
+        name: "Spotlight Card",
+        description: "Card with a cursor-tracked radial glow and a masked border highlight that follows the pointer.",
+        file: "components/motion/spotlight-card.tsx",
+        badge: "new",
+      },
+      {
+        slug: "like-button",
+        name: "Like Button",
+        description: "Heart toggle with a spring pop and an eight-particle burst on like, with an optional running count.",
+        file: "components/motion/like-button.tsx",
+        badge: "new",
+      },
+      {
+        slug: "star-rating",
+        name: "Star Rating",
+        description: "Interactive star rating with hover preview, spring-pop on select, clear-on-reclick and a read-only mode.",
+        file: "components/motion/star-rating.tsx",
+        badge: "new",
+      },
     ],
   },
   {
