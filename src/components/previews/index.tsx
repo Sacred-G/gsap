@@ -146,6 +146,15 @@ export const previews: Record<string, ComponentType> = {
   "motion/theme-toggle": dynamic(() =>
     import("./motion/theme-toggle.preview").then((m) => m.ThemeTogglePreview),
   ),
+  "motion/spotlight-card": dynamic(() =>
+    import("./motion/spotlight-card.preview").then((m) => m.SpotlightCardPreview),
+  ),
+  "motion/like-button": dynamic(() =>
+    import("./motion/like-button.preview").then((m) => m.LikeButtonPreview),
+  ),
+  "motion/star-rating": dynamic(() =>
+    import("./motion/star-rating.preview").then((m) => m.StarRatingPreview),
+  ),
   "hybrid/scrolling-split-text": dynamic(() =>
     import("./hybrid/scrolling-split-text.preview").then((m) => m.ScrollingSplitTextPreview),
   ),
